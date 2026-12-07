@@ -93,6 +93,17 @@ CREATE TABLE IF NOT EXISTS versions (
 """
 
 
+_EXTRACTION_SCHEMA = """
+CREATE TABLE IF NOT EXISTS extractions (
+    id TEXT PRIMARY KEY,
+    version_id INTEGER NOT NULL REFERENCES versions(id),
+    payload TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    saved_at TEXT NOT NULL
+)
+"""
+
+
 class DocumentStore:
     """SQLite index and immutable, content-addressed files in one local directory.
 
@@ -112,10 +123,26 @@ class DocumentStore:
         self.db_path = self.root / "registry.sqlite3"
         with closing(self._connect()) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1):
+            if version not in (0, 1, 2):
                 raise RegistryError(f"Version de base non prise en charge : {version}.")
-            db.executescript(_SCHEMA)
-            db.execute("PRAGMA user_version = 1")
+            if version < 2:
+                # DDL and version update are transactional: preserve the v1
+                # database if migration fails. Recheck after acquiring the lock.
+                db.execute("BEGIN IMMEDIATE")
+                try:
+                    version = db.execute("PRAGMA user_version").fetchone()[0]
+                    if version not in (0, 1, 2):
+                        raise RegistryError(f"Version de base non prise en charge : {version}.")
+                    if version < 2:
+                        for statement in _SCHEMA.split(";"):
+                            if statement.strip():
+                                db.execute(statement)
+                        db.execute(_EXTRACTION_SCHEMA)
+                        db.execute("PRAGMA user_version = 2")
+                    db.commit()
+                except BaseException:
+                    db.rollback()
+                    raise
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.db_path, timeout=30)

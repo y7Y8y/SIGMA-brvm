@@ -74,10 +74,30 @@ Une page contenant du texte peut malgré tout être incomplète. L'ordre de lect
 les tableaux et les colonnes peuvent être déformés ; le résultat exige une revue
 humaine. Un PDF réparé par le moteur est signalé et nécessite également un examen.
 
-L'extraction est affichée uniquement : elle n'est pas enregistrée dans le registre
-ni incluse dans ses sauvegardes. Si vous redirigez la sortie vers un fichier, vous
-devez le protéger et le sauvegarder séparément ; la redirection peut écraser un
-fichier existant. Le fichier original n'est pas modifié.
+`extract-text` affiche l'extraction sans la conserver. Pour enregistrer explicitement
+une extraction brute dans le registre local, puis la retrouver :
+
+```sh
+python -m sigma_documents extract-save --source emetteur-exemple --document-id rapport-2025
+python -m sigma_documents list-extractions --source emetteur-exemple --document-id rapport-2025
+# Remplacer l'identifiant par celui renvoyé lors de l'enregistrement :
+python -m sigma_documents show-extraction --id IDENTIFIANT
+```
+
+Chaque `extract-save` ajoute un enregistrement distinct avec son identifiant, sa
+version d'origine, ses empreintes et ses dates. L'extraction reste non validée et
+le PDF original n'est pas modifié. Les extractions enregistrées sont stockées dans
+la base locale et incluses dans les sauvegardes du registre. Les fichiers créés
+manuellement par redirection restent sous votre responsabilité et ne sont pas
+sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
+
+Le registre passe automatiquement du schéma 1 au schéma 2 à sa prochaine ouverture.
+La migration est transactionnelle et conserve les documents existants ; faites une
+sauvegarde avant toute mise à jour. Les sauvegardes de schéma 1 restent vérifiables
+et restaurables par cette version ; une ancienne version du logiciel ne sait pas
+nécessairement utiliser un registre migré. L'historique est préservé par les
+commandes du prototype, mais n'est pas protégé contre une modification directe de
+la base par un autre programme.
 
 PyMuPDF est une dépendance optionnelle distribuée sous licence AGPL ou commerciale ;
 ses conditions doivent être examinées avant toute distribution ou mise en ligne.
@@ -88,7 +108,8 @@ fiables restent à concevoir.
 
 ## Sauvegarde et restauration locales
 
-Les sauvegardes contiennent les documents et leurs métadonnées : les conserver à
+Les sauvegardes contiennent les documents, leurs métadonnées et les extractions
+enregistrées : les conserver à
 un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
 Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
 chaque destination doit être un nouveau répertoire, jamais un registre existant.
@@ -110,7 +131,8 @@ objets non référencés ne sont pas sauvegardés. Un manifeste et les empreinte
 SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenticité
 si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 
-`verify-backup` contrôle le manifeste, la base et les originaux sans restaurer.
+`verify-backup` contrôle le manifeste, la base, les extractions enregistrées et
+les originaux sans restaurer.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une
