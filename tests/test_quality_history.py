@@ -185,6 +185,7 @@ def test_backup_rejects_corrupted_report_even_with_new_database_digest(candidate
 def test_backup_v4_restore_and_migration_preserve_normalization(candidate, tmp_path):
     store, _, _, _, _, normalization = candidate
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_link_invalidations")
         db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")
@@ -197,7 +198,7 @@ def test_backup_v4_restore_and_migration_preserve_normalization(candidate, tmp_p
         DocumentStore(tmp_path / "restored", read_only=True)
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 7
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
     assert list_quality_reports(upgraded, normalization["id"]) == []
     assert save_quality_report(upgraded, normalization["id"])["qualification"] == "non_evaluee"
     assert verify_backup(tmp_path / "backup-v4")["valid"]
@@ -206,6 +207,7 @@ def test_backup_v4_restore_and_migration_preserve_normalization(candidate, tmp_p
 def test_failed_v4_migration_rolls_back(candidate, monkeypatch):
     store, _, _, _, _, normalization = candidate
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_link_invalidations")
         db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")

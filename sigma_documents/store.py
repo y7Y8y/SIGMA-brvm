@@ -174,6 +174,17 @@ CREATE TABLE IF NOT EXISTS issuer_observation_links (
 """
 
 
+_LINK_INVALIDATIONS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS issuer_link_invalidations (
+    id TEXT PRIMARY KEY,
+    link_id TEXT NOT NULL UNIQUE REFERENCES issuer_observation_links(id),
+    payload TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+)
+"""
+
+
 class DocumentStore:
     """SQLite index and immutable, content-addressed files in one local directory.
 
@@ -194,7 +205,7 @@ class DocumentStore:
                 raise RegistryError("Registre introuvable.")
             with closing(self._connect()) as db:
                 version = db.execute("PRAGMA user_version").fetchone()[0]
-                if version != 7:
+                if version != 8:
                     raise RegistryError("Schéma incompatible avec le diagnostic en lecture seule ; sauvegarder puis migrer le registre.")
             return
         self.root.mkdir(parents=True, exist_ok=True)
@@ -202,15 +213,15 @@ class DocumentStore:
         self.staging.mkdir(exist_ok=True)
         with closing(self._connect()) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5, 6, 7):
+            if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8):
                 raise RegistryError(f"Version de base non prise en charge : {version}.")
-            if version < 7:
+            if version < 8:
                 # DDL and version update are transactional. Preserve the old
                 # database on failure and recheck after acquiring the lock.
                 db.execute("BEGIN IMMEDIATE")
                 try:
                     version = db.execute("PRAGMA user_version").fetchone()[0]
-                    if version not in (0, 1, 2, 3, 4, 5, 6, 7):
+                    if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8):
                         raise RegistryError(f"Version de base non prise en charge : {version}.")
                     if version < 2:
                         for statement in _SCHEMA.split(";"):
@@ -228,7 +239,9 @@ class DocumentStore:
                         db.execute(_ISSUER_VERSIONS_SCHEMA)
                     if version < 7:
                         db.execute(_ISSUER_OBSERVATION_LINKS_SCHEMA)
-                        db.execute("PRAGMA user_version = 7")
+                    if version < 8:
+                        db.execute(_LINK_INVALIDATIONS_SCHEMA)
+                        db.execute("PRAGMA user_version = 8")
                     db.commit()
                 except BaseException:
                     db.rollback()

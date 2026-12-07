@@ -92,10 +92,10 @@ la base locale et incluses dans les sauvegardes du registre. Les fichiers créé
 manuellement par redirection restent sous votre responsabilité et ne sont pas
 sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
 
-Le registre passe automatiquement des schémas 1 à 6 au schéma 7 à sa prochaine
+Le registre passe automatiquement des schémas 1 à 7 au schéma 8 à sa prochaine
 ouverture. La migration est transactionnelle et conserve les documents et extractions
 existants ; faites une sauvegarde avant toute mise à jour. Les sauvegardes des
-schémas 1 à 6 restent vérifiables et restaurables par cette version ; une ancienne
+schémas 1 à 7 restent vérifiables et restaurables par cette version ; une ancienne
 version du logiciel ne sait pas nécessairement utiliser un registre migré. L'historique
 est préservé par les commandes du prototype, mais n'est pas protégé contre une
 modification directe de la base par un autre programme.
@@ -223,6 +223,9 @@ python -m sigma_documents issuer-link-add --key alpha-local --issuer-version 1 \
 python -m sigma_documents list-issuer-links --key alpha-local
 python -m sigma_documents list-issuer-links --key alpha-local --issuer-version 1
 python -m sigma_documents show-issuer-link --id IDENTIFIANT_LIEN
+# En cas d'attribution erronée (action irréversible dans cette version) :
+python -m sigma_documents issuer-link-invalidate --id IDENTIFIANT_LIEN \
+  --reason 'Motif de la remise en cause'
 ```
 
 Ce rattachement est une déclaration humaine, toujours `a_verifier`, et non une
@@ -244,11 +247,35 @@ peuvent être associés à une observation : le système ne choisit pas le bon.
 La présence dans le même document **ne prouve pas** que la valeur concerne cet
 émetteur (filiales, comparaisons ou tableaux peuvent prêter à confusion), ni que sa
 période ou son périmètre conviennent. Aucun contrôle financier ni validation humaine
-n'est enregistré. Il n'existe pas encore de commande pour invalider, corriger ou
-supprimer un lien erroné : ne pas l'utiliser comme vérité, et conserver la réserve
-pour une revue future. L'absence de lien ne signifie ni valeur nulle ni absence de
-données. Les empreintes détectent certaines corruptions, pas une falsification
-coordonnée ; le registre reste destiné à un environnement local de confiance.
+de l'association n'est enregistré. L'absence de lien ne signifie ni valeur nulle ni
+absence de données.
+
+L'invalidation est une déclaration humaine avec un motif obligatoire, une date UTC,
+un identifiant et une empreinte propres ; elle référence l'identifiant et l'empreinte
+du lien d'origine, conservé sans modification. L'original archivé n'a pas besoin
+d'être disponible pour invalider un lien, mais la chaîne de provenance enregistrée
+doit être lisible et cohérente. La consultation et la liste affichent toujours le lien,
+y compris invalidé : utiliser **`current_status`** (`a_verifier` ou `invalide`). Le
+champ `link.status`, lui, décrit le statut initial historique et reste `a_verifier` ;
+il ne doit pas être interprété comme l'état actuel. Le champ `invalidation` fournit
+l'événement et son motif, ou `null` s'il n'y en a pas.
+
+L'invalidation ne supprime ni ne modifie l'observation ou l'émetteur et ne met pas à
+jour les diagnostics, notamment les rapports déjà enregistrés : ils n'évaluent pas
+l'état de ce lien. Le motif est une déclaration libre, non une preuve ni un contrôle
+financier. Aucune identité d'auteur n'est authentifiée. Éviter les données sensibles
+dans le motif : il est stocké en clair et inclus dans les sauvegardes.
+
+Dans cette version, **l'invalidation est irréversible par les commandes** : une
+répétition avec le même motif ne crée pas de nouvel événement ; un autre motif est
+refusé. Il n'y a ni modification du motif, ni réactivation, ni suppression, ni
+recréation du même triplet émetteur/version/observation. Pour une attribution corrigée,
+il faut créer un autre lien avec les références correctes, lorsque la règle du même
+document le permet ; ne pas contourner cela en modifiant directement la base. Les
+dates indiquent les enregistrements selon l'horloge locale et ne prouvent pas quand
+l'erreur est apparue. Les empreintes détectent certaines corruptions, pas une
+falsification coordonnée ; le registre reste destiné à un environnement local de
+confiance.
 
 ## Diagnostic technique préliminaire
 
@@ -312,7 +339,7 @@ puis utiliser une commande normale de la version actuelle pour déclencher la mi
 
 Les sauvegardes contiennent les documents, leurs métadonnées, les extractions,
 les observations, les normalisations, les diagnostics, les émetteurs candidats
-avec leurs versions et les liens manuels : les conserver
+avec leurs versions, les liens manuels et leurs invalidations : les conserver
 à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
 Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
 chaque destination doit être un nouveau répertoire, jamais un registre existant.
@@ -335,8 +362,8 @@ SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenti
 si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 
 `verify-backup` contrôle le manifeste, la base, les extractions, les observations,
-les normalisations, les diagnostics, les versions d'émetteurs, leurs liens et leurs
-ancrages, ainsi que les originaux, sans restaurer ni réexécuter les diagnostics historiques.
+les normalisations, les diagnostics, les versions d'émetteurs, leurs liens, les
+invalidations et leurs ancrages, ainsi que les originaux, sans restaurer ni réexécuter les diagnostics historiques.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une

@@ -15,7 +15,7 @@ from .normalization import get_normalization, list_normalizations, save_normaliz
 from .quality import quality_report
 from .quality_history import get_quality_report, list_quality_reports, save_quality_report
 from .issuers import issuer_history, list_issuers, save_issuer
-from .issuer_observations import get_link, list_links, save_link
+from .issuer_observations import get_link, invalidate_link, list_links, save_link
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -103,6 +103,9 @@ def main(argv: list[str] | None = None) -> int:
     links.add_argument("--issuer-version", type=int, help="Filtrer par version exacte")
     link_show = commands.add_parser("show-issuer-link", help="Consulter un rattachement")
     link_show.add_argument("--id", required=True)
+    invalidate = commands.add_parser("issuer-link-invalidate", help="Invalider manuellement un rattachement")
+    invalidate.add_argument("--id", required=True, help="Identifiant du lien")
+    invalidate.add_argument("--reason", required=True, help="Motif de l'invalidation")
     backup = commands.add_parser("backup", help="Sauvegarder le registre local")
     backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
     verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
@@ -131,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
                               "normalize-add", "list-normalizations", "show-normalization", "quality-check",
                               "quality-save", "list-quality", "show-quality",
                               "issuer-add", "issuer-revise", "list-issuers", "issuer-history",
-                              "issuer-link-add", "list-issuer-links", "show-issuer-link"):
+                              "issuer-link-add", "issuer-link-invalidate", "list-issuer-links", "show-issuer-link"):
             if not (args.storage / "registry.sqlite3").is_file():
                 raise RegistryError("Registre introuvable.")
             store = DocumentStore(args.storage, read_only=(args.command in ("quality-check", "list-quality", "show-quality",
@@ -177,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = issuer_history(store, args.key)
             elif args.command == "issuer-link-add":
                 result = save_link(store, args.key, args.issuer_version, args.observation_id)
+            elif args.command == "issuer-link-invalidate":
+                result = invalidate_link(store, args.id, args.reason)
             elif args.command == "list-issuer-links":
                 result = list_links(store, args.key, args.issuer_version)
             else:

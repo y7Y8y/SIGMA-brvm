@@ -133,6 +133,7 @@ def test_backward_compatible_v1_backup_restore_and_migration(setup_registry, tmp
     store, _, _ = setup_registry
     history = store.history("source", "rapport")
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_link_invalidations")
         db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")
@@ -149,7 +150,7 @@ def test_backward_compatible_v1_backup_restore_and_migration(setup_registry, tmp
         assert db.execute("PRAGMA user_version").fetchone()[0] == 1
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 7
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
     assert upgraded.history("source", "rapport") == history
     assert list_extractions(upgraded, "source", "rapport") == []
     assert save_extraction(upgraded, "source", "rapport")["document_version"] == 1
@@ -160,6 +161,7 @@ def test_failed_migration_rolls_back_version_and_existing_data(setup_registry, m
     store, _, _ = setup_registry
     before = store.history("source", "rapport")
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_link_invalidations")
         db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")

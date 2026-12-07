@@ -11,7 +11,7 @@ from typing import Any
 
 from .issuers import _assert_original_available, _history_records, _utc_timestamp
 from .observations import _load_extraction, _record as _observation_record
-from .store import DocumentStore, RegistryError, _required
+from .store import ConflictError, DocumentStore, RegistryError, _required
 
 
 def _load_issuer(db: sqlite3.Connection, issuer_id: str, version: int) -> dict[str, Any]:
@@ -91,6 +91,88 @@ def _record(row: Any, issuer: dict[str, Any], observation: dict[str, Any]) -> di
     }
 
 
+
+def _invalidation_payload(event_id: str, recorded_at: str, link: dict[str, Any], reason: str) -> dict[str, Any]:
+    if not _utc_timestamp(recorded_at):
+        raise RegistryError("Date d'invalidation invalide.")
+    reason = _required(reason, "Le motif d'invalidation")
+    return {
+        "schema_version": 1,
+        "method": "invalidation-manuelle-v1",
+        "id": event_id,
+        "link_id": link["id"],
+        "link_sha256": link["link_sha256"],
+        "recorded_at": recorded_at,
+        "reason": reason,
+        "status": "invalide",
+    }
+
+
+def _invalidation_record(row: Any, link: dict[str, Any]) -> dict[str, Any]:
+    payload, digest = row["payload"], row["sha256"]
+    if not isinstance(payload, str) or not isinstance(digest, str):
+        raise RegistryError("Invalidation enregistrée invalide.")
+    if hashlib.sha256(payload.encode("utf-8")).hexdigest() != digest:
+        raise RegistryError("Empreinte de l'invalidation incorrecte.")
+    try:
+        data = json.loads(payload)
+        if not isinstance(data, dict) or row["link_id"] != link["id"]:
+            raise ValueError
+        expected = _invalidation_payload(row["id"], row["recorded_at"], link, data["reason"])
+        if json.dumps(data, sort_keys=True) != json.dumps(expected, sort_keys=True):
+            raise ValueError
+    except (KeyError, TypeError, ValueError, RegistryError) as exc:
+        raise RegistryError("Invalidation ou provenance incohérente avec le lien.") from exc
+    return {"id": row["id"], "recorded_at": row["recorded_at"],
+            "invalidation_sha256": digest, "invalidation": data}
+
+
+def _with_status(db: sqlite3.Connection, link: dict[str, Any]) -> dict[str, Any]:
+    row = db.execute("SELECT * FROM issuer_link_invalidations WHERE link_id = ?", (link["id"],)).fetchone()
+    event = _invalidation_record(row, link) if row is not None else None
+    return {**link, "current_status": "invalide" if event else "a_verifier", "invalidation": event}
+
+
+def _load_link(db: sqlite3.Connection, link_id: str) -> dict[str, Any]:
+    row = db.execute("SELECT * FROM issuer_observation_links WHERE id = ?", (link_id,)).fetchone()
+    if row is None:
+        raise RegistryError("Lien émetteur-observation introuvable.")
+    issuer = _load_issuer(db, row["issuer_id"], row["issuer_version"])
+    observation, _ = _load_observation(db, row["observation_id"])
+    return _record(row, issuer, observation)
+
+
+def invalidate_link(store: DocumentStore, link_id: str, reason: str) -> dict[str, Any]:
+    """Append a single irreversible-by-interface human invalidation, preserving the link."""
+    store._assert_writable()
+    link_id = _required(link_id, "L'identifiant du lien")
+    reason = _required(reason, "Le motif d'invalidation")
+    with closing(store._connect()) as db:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            link = _load_link(db, link_id)
+            current = _with_status(db, link)
+            if current["invalidation"] is not None:
+                if current["invalidation"]["invalidation"]["reason"] != reason:
+                    raise ConflictError("Lien déjà invalidé avec un autre motif ; aucune modification effectuée.")
+                created = False
+            else:
+                event_id = str(uuid.uuid4())
+                recorded_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+                data = _invalidation_payload(event_id, recorded_at, link, reason)
+                payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+                db.execute("""INSERT INTO issuer_link_invalidations (id, link_id, payload, sha256, recorded_at)
+                              VALUES (?, ?, ?, ?, ?)""", (event_id, link_id, payload, digest, recorded_at))
+                current = _with_status(db, link)
+                created = True
+            db.commit()
+            return {"created": created, "record": current}
+        except BaseException:
+            db.rollback()
+            raise
+
+
 def save_link(store: DocumentStore, issuer_key: str, issuer_version: int,
               observation_id: str) -> dict[str, Any]:
     """Append a user-declared link, without promoting either input to validated data."""
@@ -113,7 +195,9 @@ def save_link(store: DocumentStore, issuer_key: str, issuer_version: int,
                 (issuer["id"], issuer_version, observation_id),
             ).fetchone()
             if existing:
-                result = _record(existing, issuer, observation)
+                result = _with_status(db, _record(existing, issuer, observation))
+                if result["current_status"] == "invalide":
+                    raise ConflictError("Lien déjà invalidé ; sa réactivation n'est pas prise en charge.")
                 created = False
             else:
                 link_id = str(uuid.uuid4())
@@ -126,7 +210,7 @@ def save_link(store: DocumentStore, issuer_key: str, issuer_version: int,
                     VALUES (?, ?, ?, ?, ?, ?, ?)""",
                     (link_id, issuer["id"], issuer_version, observation_id, payload, digest, recorded_at))
                 row = db.execute("SELECT * FROM issuer_observation_links WHERE id = ?", (link_id,)).fetchone()
-                result = _record(row, issuer, observation)
+                result = _with_status(db, _record(row, issuer, observation))
                 created = True
             db.commit()
             return {"created": created, "record": result}
@@ -139,12 +223,7 @@ def get_link(store: DocumentStore, link_id: str) -> dict[str, Any]:
     link_id = _required(link_id, "L'identifiant du lien")
     with closing(store._connect()) as db:
         db.execute("BEGIN")
-        row = db.execute("SELECT * FROM issuer_observation_links WHERE id = ?", (link_id,)).fetchone()
-        if row is None:
-            raise RegistryError("Lien émetteur-observation introuvable.")
-        issuer = _load_issuer(db, row["issuer_id"], row["issuer_version"])
-        observation, _ = _load_observation(db, row["observation_id"])
-        return _record(row, issuer, observation)
+        return _with_status(db, _load_link(db, link_id))
 
 
 def list_links(store: DocumentStore, issuer_key: str, issuer_version: int | None = None) -> list[dict[str, Any]]:
@@ -172,11 +251,11 @@ def list_links(store: DocumentStore, issuer_key: str, issuer_version: int | None
             if issuer is None:
                 raise RegistryError("Version d'émetteur référencée introuvable.")
             observation, _ = _load_observation(db, row["observation_id"])
-            result.append(_record(row, issuer, observation))
+            result.append(_with_status(db, _record(row, issuer, observation)))
         return result
 
 
-def verify_database_links(db: sqlite3.Connection) -> None:
+def verify_database_links(db: sqlite3.Connection, *, include_invalidations: bool = True) -> None:
     """Verify link hashes and provenance, not the financial meaning of any link."""
     previous_factory = db.row_factory
     try:
@@ -184,6 +263,8 @@ def verify_database_links(db: sqlite3.Connection) -> None:
         for row in db.execute("SELECT * FROM issuer_observation_links"):
             issuer = _load_issuer(db, row["issuer_id"], row["issuer_version"])
             observation, _ = _load_observation(db, row["observation_id"])
-            _record(row, issuer, observation)
+            link = _record(row, issuer, observation)
+            if include_invalidations:
+                _with_status(db, link)
     finally:
         db.row_factory = previous_factory
