@@ -13,6 +13,7 @@ from .extraction_store import get_extraction, list_extractions, save_extraction
 from .observations import get_observation, list_observations, save_observation
 from .normalization import get_normalization, list_normalizations, save_normalization
 from .quality import quality_report
+from .quality_history import get_quality_report, list_quality_reports, save_quality_report
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -75,6 +76,12 @@ def main(argv: list[str] | None = None) -> int:
     normalization_show.add_argument("--id", required=True)
     quality = commands.add_parser("quality-check", help="Diagnostic technique d'un candidat numérique")
     quality.add_argument("--normalization-id", required=True)
+    quality_save = commands.add_parser("quality-save", help="Enregistrer un diagnostic technique")
+    quality_save.add_argument("--normalization-id", required=True)
+    quality_list = commands.add_parser("list-quality", help="Lister les diagnostics enregistrés")
+    quality_list.add_argument("--normalization-id", required=True)
+    quality_show = commands.add_parser("show-quality", help="Consulter un diagnostic enregistré")
+    quality_show.add_argument("--id", required=True)
     backup = commands.add_parser("backup", help="Sauvegarder le registre local")
     backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
     verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
@@ -100,10 +107,11 @@ def main(argv: list[str] | None = None) -> int:
             result = DocumentStore(args.storage).list_documents()
         elif args.command in ("extract-text", "extract-save", "list-extractions", "show-extraction",
                               "observe-add", "list-observations", "show-observation",
-                              "normalize-add", "list-normalizations", "show-normalization", "quality-check"):
+                              "normalize-add", "list-normalizations", "show-normalization", "quality-check",
+                              "quality-save", "list-quality", "show-quality"):
             if not (args.storage / "registry.sqlite3").is_file():
                 raise RegistryError("Registre introuvable.")
-            store = DocumentStore(args.storage, read_only=(args.command == "quality-check"))
+            store = DocumentStore(args.storage, read_only=(args.command in ("quality-check", "list-quality", "show-quality")))
             if args.command == "extract-text":
                 result = extract_pdf_text(store, args.source, args.document_id, args.version)
             elif args.command == "extract-save":
@@ -127,8 +135,14 @@ def main(argv: list[str] | None = None) -> int:
                 result = list_normalizations(store, args.observation_id)
             elif args.command == "show-normalization":
                 result = get_normalization(store, args.id)
-            else:
+            elif args.command == "quality-check":
                 result = quality_report(store, args.normalization_id)
+            elif args.command == "quality-save":
+                result = save_quality_report(store, args.normalization_id)
+            elif args.command == "list-quality":
+                result = list_quality_reports(store, args.normalization_id)
+            else:
+                result = get_quality_report(store, args.id)
         else:
             result = DocumentStore(args.storage).history(args.source, args.document_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))

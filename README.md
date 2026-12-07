@@ -92,10 +92,10 @@ la base locale et incluses dans les sauvegardes du registre. Les fichiers créé
 manuellement par redirection restent sous votre responsabilité et ne sont pas
 sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
 
-Le registre passe automatiquement des schémas 1, 2 ou 3 au schéma 4 à sa prochaine
+Le registre passe automatiquement des schémas 1 à 4 au schéma 5 à sa prochaine
 ouverture. La migration est transactionnelle et conserve les documents et extractions
 existants ; faites une sauvegarde avant toute mise à jour. Les sauvegardes des
-schémas 1 à 3 restent vérifiables et restaurables par cette version ; une ancienne
+schémas 1 à 4 restent vérifiables et restaurables par cette version ; une ancienne
 version du logiciel ne sait pas nécessairement utiliser un registre migré. L'historique
 est préservé par les commandes du prototype, mais n'est pas protégé contre une
 modification directe de la base par un autre programme.
@@ -199,22 +199,46 @@ l'unité, la période ou la pertinence de la méthode. La qualification globale 
 `non_evaluee`. La fraîcheur, la qualité comptable et la revue humaine ne sont pas
 évaluées ; aucun seuil ou score non calibré n'est appliqué.
 
-Le rapport décrit l'état observé au moment des contrôles, sans lecture atomique de
-tous les éléments. Il n'est pas conservé dans le registre ou ses sauvegardes et ne
-permet pas de reconstruire un état passé. Si vous redirigez la sortie JSON, protégez
-et sauvegardez le fichier séparément. Le code de sortie `0` signifie seulement que
-le rapport a été produit : il peut contenir des contrôles en `echec`. Une chaîne
-illisible ou incohérente interrompt la commande au lieu de produire un rapport positif.
+`quality-check` décrit l'état observé au moment des contrôles, sans lecture atomique
+de tous les éléments. Il n'enregistre pas le rapport. Pour conserver explicitement
+un diagnostic et le consulter plus tard :
 
-La commande ouvre le registre en lecture seule et ne modifie pas les données ;
+```sh
+python -m sigma_documents quality-save --normalization-id IDENTIFIANT_NORMALISATION
+python -m sigma_documents list-quality --normalization-id IDENTIFIANT_NORMALISATION
+python -m sigma_documents show-quality --id IDENTIFIANT_RAPPORT
+```
+
+Chaque `quality-save` crée un rapport distinct avec son identifiant, ses dates,
+la méthode, ses contrôles, les références et les empreintes de la chaîne. Une version
+ou une interprétation ajoutée plus tard ne réécrit pas le rapport historique.
+`show-quality` restitue le rapport enregistré sans refaire les contrôles ; utiliser
+`quality-check` pour examiner l'état actuel. Les rapports enregistrés sont inclus
+dans les sauvegardes, et leur intégrité et leurs références sont contrôlées lors
+de la vérification. Ils restent `non_evaluee` même si certains contrôles réussissent.
+
+Pendant `quality-save`, les écritures du registre utilisant SQLite sont bloquées
+jusqu'à la fin du contrôle et de l'enregistrement. Cela ne protège pas contre un
+programme externe modifiant directement les fichiers : le rapport reste le relevé
+des contrôles effectués, pas un instantané complet ni une preuve d'authenticité.
+Aucune édition ni suppression de rapport n'est proposée par le prototype. Une
+modification directe de la base et de ses empreintes n'est pas empêchée.
+
+Le code de sortie `0` de `quality-check` ou `quality-save` signifie seulement que
+le rapport a été produit ou enregistré : il peut contenir des contrôles en `echec`.
+Une chaîne illisible ou incohérente interrompt la commande. Si vous redirigez du
+JSON vers un fichier, protégez et sauvegardez ce fichier séparément.
+
+`quality-check`, `list-quality` et `show-quality` ouvrent le registre en lecture seule ;
 SQLite peut créer des fichiers techniques de journalisation selon sa configuration.
-Elle refuse un ancien schéma plutôt que de le migrer : sauvegarder d'abord le registre,
+Ils refusent un ancien schéma plutôt que de le migrer : sauvegarder d'abord le registre,
 puis utiliser une commande normale de la version actuelle pour déclencher la migration.
 
 ## Sauvegarde et restauration locales
 
 Les sauvegardes contiennent les documents, leurs métadonnées, les extractions,
-les observations et les normalisations enregistrées : les conserver à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
+les observations, les normalisations et les diagnostics enregistrés : les conserver
+à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
 Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
 chaque destination doit être un nouveau répertoire, jamais un registre existant.
 
@@ -236,7 +260,8 @@ SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenti
 si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 
 `verify-backup` contrôle le manifeste, la base, les extractions, les observations,
-les normalisations et leurs ancrages, ainsi que les originaux, sans restaurer.
+les normalisations, les diagnostics enregistrés et leurs ancrages, ainsi que les
+originaux, sans restaurer ni réexécuter les diagnostics historiques.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une

@@ -210,6 +210,7 @@ def test_backup_rejects_corrupted_normalization_even_with_new_database_digest(re
 def test_v3_backup_restores_and_migrates_without_losing_observation(registry, tmp_path):
     store, observation = registry
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE quality_reports")
         db.execute("DROP TABLE normalizations")
         db.execute("PRAGMA user_version=3")
     create_backup(store.root, tmp_path / "backup-v3")
@@ -219,7 +220,7 @@ def test_v3_backup_restores_and_migrates_without_losing_observation(registry, tm
         assert db.execute("PRAGMA user_version").fetchone()[0] == 3
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 5
     assert get_observation(upgraded, observation["id"]) == observation
     assert list_normalizations(upgraded, observation["id"]) == []
     assert save_normalization(upgraded, observation["id"], "virgule", "espace")["created"]
@@ -229,6 +230,7 @@ def test_v3_backup_restores_and_migrates_without_losing_observation(registry, tm
 def test_failed_v3_migration_rolls_back(registry, monkeypatch):
     store, observation = registry
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE quality_reports")
         db.execute("DROP TABLE normalizations")
         db.execute("PRAGMA user_version=3")
     monkeypatch.setattr(store_module, "_NORMALIZATION_SCHEMA", "CREATE TABLE invalide (")
