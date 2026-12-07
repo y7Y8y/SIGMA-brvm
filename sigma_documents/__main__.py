@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .backup import create_backup, restore_backup, verify_backup
+from .extraction import extract_pdf_text
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -33,6 +34,10 @@ def main(argv: list[str] | None = None) -> int:
     show = commands.add_parser("show", help="Voir l'historique d'un document")
     show.add_argument("--source", required=True)
     show.add_argument("--document-id", required=True)
+    extract = commands.add_parser("extract-text", help="Extraire le texte brut d'un PDF enregistré")
+    extract.add_argument("--source", required=True)
+    extract.add_argument("--document-id", required=True)
+    extract.add_argument("--version", type=int, help="Version du document (défaut : dernière)")
     backup = commands.add_parser("backup", help="Sauvegarder le registre local")
     backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
     verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
@@ -56,6 +61,11 @@ def main(argv: list[str] | None = None) -> int:
             result = store.save(args.file, metadata, revise=args.command == "revise")
         elif args.command == "list":
             result = DocumentStore(args.storage).list_documents()
+        elif args.command == "extract-text":
+            if not (args.storage / "registry.sqlite3").is_file():
+                raise RegistryError("Registre introuvable.")
+            result = extract_pdf_text(DocumentStore(args.storage), args.source,
+                                      args.document_id, args.version)
         else:
             result = DocumentStore(args.storage).history(args.source, args.document_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))

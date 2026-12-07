@@ -9,14 +9,14 @@ preuve que les fonctions décrites sont implémentées ou validées.
 
 ## Prérequis et tests
 
-Python 3.10 ou supérieur. Le registre utilise uniquement la bibliothèque standard.
-Pour les tests, installer les dépendances de développement dans un environnement
-virtuel :
+Python 3.10 ou supérieur. Le registre et les sauvegardes utilisent la bibliothèque
+standard ; l'extraction PDF nécessite l'option `pdf`. Pour les tests et l'extraction,
+installer les dépendances dans un environnement virtuel :
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[test]'
+python -m pip install -e '.[test,pdf]'
 python -m pytest
 ```
 
@@ -51,6 +51,41 @@ Git soi-même. Ne jamais utiliser ce prototype avec des documents sensibles sans
 évaluer les permissions, le chiffrement et les sauvegardes. Ne pas mettre en ligne
 le répertoire de données. Vérifier les droits d'utilisation des documents.
 
+## Extraction de texte PDF (optionnelle)
+
+Après l'installation de l'option `pdf` (`python -m pip install -e '.[pdf]'`),
+extraire le texte brut d'un PDF déjà enregistré :
+
+```sh
+python -m sigma_documents extract-text --source emetteur-exemple --document-id rapport-2025
+# Pour une version antérieure : ajouter par exemple --version 1.
+```
+
+La commande écrit un résultat JSON sur la sortie standard : identité et version du
+document, empreinte de l'original, métadonnées enregistrées, méthode et version de
+l'outil, date d'extraction UTC, et texte par page numérotée à partir de 1. Elle vérifie
+l'empreinte de l'original avant traitement. Sans `--version`, elle utilise la dernière
+version enregistrée. Un PDF protégé par mot de passe ou illisible est refusé.
+
+Le résultat est **extrait, non validé** : la commande ne fait ni OCR, ni validation
+financière, ni exécution d'instructions trouvées dans un document. Une page sans
+texte est signalée `texte_absent_a_examiner` ; cela ne prouve pas qu'elle est scannée.
+Une page contenant du texte peut malgré tout être incomplète. L'ordre de lecture,
+les tableaux et les colonnes peuvent être déformés ; le résultat exige une revue
+humaine. Un PDF réparé par le moteur est signalé et nécessite également un examen.
+
+L'extraction est affichée uniquement : elle n'est pas enregistrée dans le registre
+ni incluse dans ses sauvegardes. Si vous redirigez la sortie vers un fichier, vous
+devez le protéger et le sauvegarder séparément ; la redirection peut écraser un
+fichier existant. Le fichier original n'est pas modifié.
+
+PyMuPDF est une dépendance optionnelle distribuée sous licence AGPL ou commerciale ;
+ses conditions doivent être examinées avant toute distribution ou mise en ligne.
+Le prototype charge le PDF en mémoire et utilise une bibliothèque native : il est
+réservé à des fichiers locaux de confiance, sans limite de ressources ni isolation
+de sécurité actuellement testées. L'OCR et le traitement robuste de documents non
+fiables restent à concevoir.
+
 ## Sauvegarde et restauration locales
 
 Les sauvegardes contiennent les documents et leurs métadonnées : les conserver à
@@ -79,8 +114,9 @@ si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une
-destination réservée vide. Les opérations supposent un stockage local de confiance : elles ne protègent pas contre les
-modifications directes par d'autres programmes, ni contre les pannes du support.
+destination réservée vide. Les opérations supposent un stockage local de confiance :
+elles ne protègent pas contre les modifications directes par d'autres programmes,
+ni contre les pannes du support.
 La restauration a été testée avec des données synthétiques sous Linux ; cela ne
 constitue pas une validation complète de reprise après sinistre.
 
@@ -93,5 +129,5 @@ constitue pas une validation complète de reprise après sinistre.
 - Une transaction SQLite empêche la publication d'une version partielle en cas
   d'erreur ordinaire ; une interruption brutale peut laisser un fichier temporaire
   ou un objet non référencé. Aucune restauration après sinistre n'a été validée.
-- Pas d'extraction, OCR, analyse D1–D5, données de marché, portefeuille, interface
-  web, API, sauvegarde automatique ou mise en production.
+- Pas d'OCR, d'analyse D1–D5, de données de marché, de portefeuille, d'interface
+  web, d'API, de sauvegarde automatique ou de mise en production.
