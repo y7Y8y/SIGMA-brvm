@@ -2,8 +2,8 @@
 
 Prototype local d'un registre documentaire. Il conserve un original, sa provenance
 et ses versions. Il permet aussi de relever manuellement des fragments de texte,
-mais ne valide ni n'interprète automatiquement des données financières et ne
-formule aucune recommandation d'investissement.
+mais ne transforme pas automatiquement ces observations en données financières
+validées et ne formule aucune recommandation d'investissement.
 
 Le cahier des charges de référence est dans `docs/` ; il décrit une cible, pas une
 preuve que les fonctions décrites sont implémentées ou validées.
@@ -92,10 +92,10 @@ la base locale et incluses dans les sauvegardes du registre. Les fichiers créé
 manuellement par redirection restent sous votre responsabilité et ne sont pas
 sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
 
-Le registre passe automatiquement des schémas 1 ou 2 au schéma 3 à sa prochaine
+Le registre passe automatiquement des schémas 1, 2 ou 3 au schéma 4 à sa prochaine
 ouverture. La migration est transactionnelle et conserve les documents et extractions
 existants ; faites une sauvegarde avant toute mise à jour. Les sauvegardes des
-schémas 1 et 2 restent vérifiables et restaurables par cette version ; une ancienne
+schémas 1 à 3 restent vérifiables et restaurables par cette version ; une ancienne
 version du logiciel ne sait pas nécessairement utiliser un registre migré. L'historique
 est préservé par les commandes du prototype, mais n'est pas protégé contre une
 modification directe de la base par un autre programme.
@@ -143,10 +143,44 @@ par le prototype. Les observations sont incluses dans la sauvegarde du registre.
 Les empreintes détectent certaines incohérences mais ne constituent pas une preuve
 d'authenticité face à quelqu'un capable de modifier la base et les empreintes.
 
+## Normalisation numérique explicite
+
+Pour une observation contenant uniquement une valeur numérique compatible, un
+utilisateur peut déclarer explicitement le séparateur décimal et le séparateur de
+milliers. Par exemple, pour la valeur textuelle fictive `1 234,50` :
+
+```sh
+python -m sigma_documents normalize-add --observation-id IDENTIFIANT_OBSERVATION \
+  --decimal-separator virgule --group-separator espace
+python -m sigma_documents list-normalizations --observation-id IDENTIFIANT_OBSERVATION
+python -m sigma_documents show-normalization --id IDENTIFIANT_NORMALISATION
+```
+
+Le résultat est `1234.50`, conservé sous forme de chaîne décimale exacte avec ses
+zéros fractionnaires, sans nombre flottant ni arrondi. Les deux séparateurs sont
+obligatoires : aucun format n'est deviné. Choix décimaux : `aucun`, `point`,
+`virgule`. Choix de groupement : `aucun`, `point`, `virgule`, `espace`, `insecable`
+ou `fine-insecable`. Si plusieurs interprétations sont possibles, elles restent des
+hypothèses distinctes à examiner, jamais une valeur automatiquement validée.
+
+La méthode vérifie la syntaxe, les groupements et certains signes ou fragments
+numériques visiblement omis. Elle refuse les formats non pris en charge, notamment
+les valeurs entre parenthèses, la notation scientifique et les symboles inclus dans
+la valeur. Ces contrôles sont prudents et peuvent aussi refuser des textes ambigus ;
+ils ne prouvent pas que le chiffre extrait est complet ou exact. Maximum : 256
+chiffres par valeur. Les signes `+` et `-` font partie du texte à sélectionner.
+
+La normalisation est liée à l'observation et à sa source, historisée et incluse dans
+les sauvegardes. Elle reste `a_verifier` : aucune conversion de devise, de pourcentage
+ou d'échelle (« milliers », « millions ») n'est effectuée ; aucun contexte manquant
+n'est inventé. Il faut vérifier le document, le format, l'unité, le périmètre et la
+période avant toute utilisation financière. Il n'existe pas encore de validation D1
+complète ni de calcul de ratios.
+
 ## Sauvegarde et restauration locales
 
-Les sauvegardes contiennent les documents, leurs métadonnées, les extractions et
-les observations enregistrées : les conserver à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
+Les sauvegardes contiennent les documents, leurs métadonnées, les extractions,
+les observations et les normalisations enregistrées : les conserver à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
 Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
 chaque destination doit être un nouveau répertoire, jamais un registre existant.
 
@@ -167,8 +201,8 @@ objets non référencés ne sont pas sauvegardés. Un manifeste et les empreinte
 SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenticité
 si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 
-`verify-backup` contrôle le manifeste, la base, les extractions, les observations
-et leurs ancrages, ainsi que les originaux, sans restaurer.
+`verify-backup` contrôle le manifeste, la base, les extractions, les observations,
+les normalisations et leurs ancrages, ainsi que les originaux, sans restaurer.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une

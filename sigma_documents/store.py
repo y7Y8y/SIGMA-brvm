@@ -116,6 +116,18 @@ CREATE TABLE IF NOT EXISTS observations (
 """
 
 
+_NORMALIZATION_SCHEMA = """
+CREATE TABLE IF NOT EXISTS normalizations (
+    id TEXT PRIMARY KEY,
+    observation_id TEXT NOT NULL REFERENCES observations(id),
+    payload TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    saved_at TEXT NOT NULL,
+    UNIQUE(observation_id, sha256)
+)
+"""
+
+
 class DocumentStore:
     """SQLite index and immutable, content-addressed files in one local directory.
 
@@ -135,15 +147,15 @@ class DocumentStore:
         self.db_path = self.root / "registry.sqlite3"
         with closing(self._connect()) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3):
+            if version not in (0, 1, 2, 3, 4):
                 raise RegistryError(f"Version de base non prise en charge : {version}.")
-            if version < 3:
+            if version < 4:
                 # DDL and version update are transactional. Preserve the old
                 # database on failure and recheck after acquiring the lock.
                 db.execute("BEGIN IMMEDIATE")
                 try:
                     version = db.execute("PRAGMA user_version").fetchone()[0]
-                    if version not in (0, 1, 2, 3):
+                    if version not in (0, 1, 2, 3, 4):
                         raise RegistryError(f"Version de base non prise en charge : {version}.")
                     if version < 2:
                         for statement in _SCHEMA.split(";"):
@@ -152,7 +164,9 @@ class DocumentStore:
                         db.execute(_EXTRACTION_SCHEMA)
                     if version < 3:
                         db.execute(_OBSERVATION_SCHEMA)
-                        db.execute("PRAGMA user_version = 3")
+                    if version < 4:
+                        db.execute(_NORMALIZATION_SCHEMA)
+                        db.execute("PRAGMA user_version = 4")
                     db.commit()
                 except BaseException:
                     db.rollback()

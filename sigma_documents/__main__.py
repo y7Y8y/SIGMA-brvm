@@ -11,6 +11,7 @@ from .backup import create_backup, restore_backup, verify_backup
 from .extraction import extract_pdf_text
 from .extraction_store import get_extraction, list_extractions, save_extraction
 from .observations import get_observation, list_observations, save_observation
+from .normalization import get_normalization, list_normalizations, save_normalization
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -62,6 +63,15 @@ def main(argv: list[str] | None = None) -> int:
     observation_list.add_argument("--extraction-id", required=True)
     observation_show = commands.add_parser("show-observation", help="Consulter une observation")
     observation_show.add_argument("--id", required=True)
+    normalize = commands.add_parser("normalize-add", help="Normaliser une observation numérique à vérifier")
+    normalize.add_argument("--observation-id", required=True)
+    normalize.add_argument("--decimal-separator", required=True, choices=("aucun", "point", "virgule"))
+    normalize.add_argument("--group-separator", required=True,
+                           choices=("aucun", "point", "virgule", "espace", "insecable", "fine-insecable"))
+    normalization_list = commands.add_parser("list-normalizations", help="Lister les normalisations d'une observation")
+    normalization_list.add_argument("--observation-id", required=True)
+    normalization_show = commands.add_parser("show-normalization", help="Consulter une normalisation")
+    normalization_show.add_argument("--id", required=True)
     backup = commands.add_parser("backup", help="Sauvegarder le registre local")
     backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
     verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
@@ -86,7 +96,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "list":
             result = DocumentStore(args.storage).list_documents()
         elif args.command in ("extract-text", "extract-save", "list-extractions", "show-extraction",
-                              "observe-add", "list-observations", "show-observation"):
+                              "observe-add", "list-observations", "show-observation",
+                              "normalize-add", "list-normalizations", "show-normalization"):
             if not (args.storage / "registry.sqlite3").is_file():
                 raise RegistryError("Registre introuvable.")
             store = DocumentStore(args.storage)
@@ -104,8 +115,15 @@ def main(argv: list[str] | None = None) -> int:
                                           period_text=args.period_text, scope_text=args.scope_text)
             elif args.command == "list-observations":
                 result = list_observations(store, args.extraction_id)
-            else:
+            elif args.command == "show-observation":
                 result = get_observation(store, args.id)
+            elif args.command == "normalize-add":
+                result = save_normalization(store, args.observation_id, args.decimal_separator,
+                                            args.group_separator)
+            elif args.command == "list-normalizations":
+                result = list_normalizations(store, args.observation_id)
+            else:
+                result = get_normalization(store, args.id)
         else:
             result = DocumentStore(args.storage).history(args.source, args.document_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))
