@@ -104,6 +104,18 @@ CREATE TABLE IF NOT EXISTS extractions (
 """
 
 
+_OBSERVATION_SCHEMA = """
+CREATE TABLE IF NOT EXISTS observations (
+    id TEXT PRIMARY KEY,
+    extraction_id TEXT NOT NULL REFERENCES extractions(id),
+    payload TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    saved_at TEXT NOT NULL,
+    UNIQUE(extraction_id, sha256)
+)
+"""
+
+
 class DocumentStore:
     """SQLite index and immutable, content-addressed files in one local directory.
 
@@ -123,22 +135,24 @@ class DocumentStore:
         self.db_path = self.root / "registry.sqlite3"
         with closing(self._connect()) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2):
+            if version not in (0, 1, 2, 3):
                 raise RegistryError(f"Version de base non prise en charge : {version}.")
-            if version < 2:
-                # DDL and version update are transactional: preserve the v1
-                # database if migration fails. Recheck after acquiring the lock.
+            if version < 3:
+                # DDL and version update are transactional. Preserve the old
+                # database on failure and recheck after acquiring the lock.
                 db.execute("BEGIN IMMEDIATE")
                 try:
                     version = db.execute("PRAGMA user_version").fetchone()[0]
-                    if version not in (0, 1, 2):
+                    if version not in (0, 1, 2, 3):
                         raise RegistryError(f"Version de base non prise en charge : {version}.")
                     if version < 2:
                         for statement in _SCHEMA.split(";"):
                             if statement.strip():
                                 db.execute(statement)
                         db.execute(_EXTRACTION_SCHEMA)
-                        db.execute("PRAGMA user_version = 2")
+                    if version < 3:
+                        db.execute(_OBSERVATION_SCHEMA)
+                        db.execute("PRAGMA user_version = 3")
                     db.commit()
                 except BaseException:
                     db.rollback()

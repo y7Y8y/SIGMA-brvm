@@ -10,6 +10,7 @@ from pathlib import Path
 from .backup import create_backup, restore_backup, verify_backup
 from .extraction import extract_pdf_text
 from .extraction_store import get_extraction, list_extractions, save_extraction
+from .observations import get_observation, list_observations, save_observation
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -48,6 +49,19 @@ def main(argv: list[str] | None = None) -> int:
     extraction_list.add_argument("--document-id", required=True)
     extraction_show = commands.add_parser("show-extraction", help="Consulter une extraction enregistrée")
     extraction_show.add_argument("--id", required=True, help="Identifiant de l'extraction")
+    observe = commands.add_parser("observe-add", help="Enregistrer une observation textuelle à vérifier")
+    observe.add_argument("--extraction-id", required=True)
+    observe.add_argument("--page", type=int, required=True, help="Numéro de page à partir de 1")
+    observe.add_argument("--quote", required=True, help="Citation exacte et unique sur la page")
+    observe.add_argument("--label", required=True, help="Libellé exact présent dans la citation")
+    observe.add_argument("--value", required=True, help="Valeur textuelle exacte présente dans la citation")
+    observe.add_argument("--unit-text", help="Unité textuelle exacte, si présente dans la citation")
+    observe.add_argument("--period-text", help="Période textuelle exacte, si présente dans la citation")
+    observe.add_argument("--scope-text", help="Périmètre textuel exact, si présent dans la citation")
+    observation_list = commands.add_parser("list-observations", help="Lister les observations d'une extraction")
+    observation_list.add_argument("--extraction-id", required=True)
+    observation_show = commands.add_parser("show-observation", help="Consulter une observation")
+    observation_show.add_argument("--id", required=True)
     backup = commands.add_parser("backup", help="Sauvegarder le registre local")
     backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
     verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
@@ -71,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
             result = store.save(args.file, metadata, revise=args.command == "revise")
         elif args.command == "list":
             result = DocumentStore(args.storage).list_documents()
-        elif args.command in ("extract-text", "extract-save", "list-extractions", "show-extraction"):
+        elif args.command in ("extract-text", "extract-save", "list-extractions", "show-extraction",
+                              "observe-add", "list-observations", "show-observation"):
             if not (args.storage / "registry.sqlite3").is_file():
                 raise RegistryError("Registre introuvable.")
             store = DocumentStore(args.storage)
@@ -81,8 +96,16 @@ def main(argv: list[str] | None = None) -> int:
                 result = save_extraction(store, args.source, args.document_id, args.version)
             elif args.command == "list-extractions":
                 result = list_extractions(store, args.source, args.document_id)
-            else:
+            elif args.command == "show-extraction":
                 result = get_extraction(store, args.id)
+            elif args.command == "observe-add":
+                result = save_observation(store, args.extraction_id, args.page, args.quote,
+                                          args.label, args.value, unit_text=args.unit_text,
+                                          period_text=args.period_text, scope_text=args.scope_text)
+            elif args.command == "list-observations":
+                result = list_observations(store, args.extraction_id)
+            else:
+                result = get_observation(store, args.id)
         else:
             result = DocumentStore(args.storage).history(args.source, args.document_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))

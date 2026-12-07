@@ -14,6 +14,7 @@ from typing import Any
 
 from .store import DocumentStore, RegistryError
 from .extraction_store import verify_database_extractions
+from .observations import verify_database_observations
 
 _FORMAT = "sigma-brvm-document-backup"
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -43,15 +44,17 @@ def _database_contents(path: Path) -> list[str]:
         with closing(_read_db(path, immutable=True)) as db:
             db.execute("PRAGMA trusted_schema = OFF")
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (1, 2):
+            if version not in (1, 2, 3):
                 raise RegistryError("Version de registre non prise en charge.")
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise RegistryError("La base de données a échoué au contrôle d'intégrité.")
             if db.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise RegistryError("La base contient des références invalides.")
             hashes = [row[0] for row in db.execute("SELECT DISTINCT sha256 FROM versions")]
-            if version == 2:
+            if version >= 2:
                 verify_database_extractions(db)
+            if version >= 3:
+                verify_database_observations(db)
     except sqlite3.Error as exc:
         raise RegistryError(f"Base de données invalide : {exc}") from exc
     if any(not isinstance(value, str) or not _DIGEST.fullmatch(value) for value in hashes):

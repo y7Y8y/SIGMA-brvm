@@ -1,8 +1,9 @@
 # SIGMA BRVM
 
 Prototype local d'un registre documentaire. Il conserve un original, sa provenance
-et ses versions. Il ne valide pas le contenu, n'extrait pas de données financières
-et ne formule aucune recommandation d'investissement.
+et ses versions. Il permet aussi de relever manuellement des fragments de texte,
+mais ne valide ni n'interprète automatiquement des données financières et ne
+formule aucune recommandation d'investissement.
 
 Le cahier des charges de référence est dans `docs/` ; il décrit une cible, pas une
 preuve que les fonctions décrites sont implémentées ou validées.
@@ -91,13 +92,13 @@ la base locale et incluses dans les sauvegardes du registre. Les fichiers créé
 manuellement par redirection restent sous votre responsabilité et ne sont pas
 sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
 
-Le registre passe automatiquement du schéma 1 au schéma 2 à sa prochaine ouverture.
-La migration est transactionnelle et conserve les documents existants ; faites une
-sauvegarde avant toute mise à jour. Les sauvegardes de schéma 1 restent vérifiables
-et restaurables par cette version ; une ancienne version du logiciel ne sait pas
-nécessairement utiliser un registre migré. L'historique est préservé par les
-commandes du prototype, mais n'est pas protégé contre une modification directe de
-la base par un autre programme.
+Le registre passe automatiquement des schémas 1 ou 2 au schéma 3 à sa prochaine
+ouverture. La migration est transactionnelle et conserve les documents et extractions
+existants ; faites une sauvegarde avant toute mise à jour. Les sauvegardes des
+schémas 1 et 2 restent vérifiables et restaurables par cette version ; une ancienne
+version du logiciel ne sait pas nécessairement utiliser un registre migré. L'historique
+est préservé par les commandes du prototype, mais n'est pas protégé contre une
+modification directe de la base par un autre programme.
 
 PyMuPDF est une dépendance optionnelle distribuée sous licence AGPL ou commerciale ;
 ses conditions doivent être examinées avant toute distribution ou mise en ligne.
@@ -106,11 +107,46 @@ réservé à des fichiers locaux de confiance, sans limite de ressources ni isol
 de sécurité actuellement testées. L'OCR et le traitement robuste de documents non
 fiables restent à concevoir.
 
+## Observations textuelles à vérifier
+
+Après avoir enregistré une extraction, il est possible de relever **manuellement**
+un fragment de texte. Exemple fictif : si la page 1 contient exactement
+`Revenue 2025 : 1 234 millions XOF consolide`, utiliser l'identifiant de l'extraction :
+
+```sh
+python -m sigma_documents observe-add --extraction-id IDENTIFIANT --page 1 \
+  --quote 'Revenue 2025 : 1 234 millions XOF consolide' --label 'Revenue' \
+  --value '1 234' --unit-text 'millions XOF' --period-text '2025' --scope-text 'consolide'
+python -m sigma_documents list-observations --extraction-id IDENTIFIANT
+python -m sigma_documents show-observation --id IDENTIFIANT_OBSERVATION
+```
+
+La citation doit correspondre exactement à une occurrence unique sur la page
+extraite ; le libellé, la valeur et les contextes facultatifs doivent y figurer
+exactement. La valeur doit être unique dans la citation. Les positions sont des
+indices de caractères Python dans le texte extrait, pas des coordonnées PDF.
+Le système refuse aussi de couper une suite de chiffres contigus ; ce contrôle
+simple ne garantit **pas** que la valeur complète a été sélectionnée.
+
+Le résultat est une **observation textuelle à vérifier**, pas une donnée financière
+validée. Le logiciel ne vérifie pas si le libellé et la valeur correspondent réellement
+entre eux, ni leur signification économique ; la mise en page et les tableaux peuvent
+être mal extraits. La valeur reste une chaîne de caractères : aucune conversion, unité,
+devise, période ou périmètre n'est inventé. Les champs de contexte non renseignés
+restent `null` ; un zéro littéralement présent est distinct d'une donnée manquante.
+Une vérification humaine avec le document original reste indispensable.
+
+Chaque observation conserve une empreinte et les références du document, de sa
+version, de l'extraction, de la page et de la citation. Un ajout identique répété
+ne crée pas de doublon ; aucune édition ni suppression d'observation n'est proposée
+par le prototype. Les observations sont incluses dans la sauvegarde du registre.
+Les empreintes détectent certaines incohérences mais ne constituent pas une preuve
+d'authenticité face à quelqu'un capable de modifier la base et les empreintes.
+
 ## Sauvegarde et restauration locales
 
-Les sauvegardes contiennent les documents, leurs métadonnées et les extractions
-enregistrées : les conserver à
-un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
+Les sauvegardes contiennent les documents, leurs métadonnées, les extractions et
+les observations enregistrées : les conserver à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
 Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
 chaque destination doit être un nouveau répertoire, jamais un registre existant.
 
@@ -131,8 +167,8 @@ objets non référencés ne sont pas sauvegardés. Un manifeste et les empreinte
 SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenticité
 si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 
-`verify-backup` contrôle le manifeste, la base, les extractions enregistrées et
-les originaux sans restaurer.
+`verify-backup` contrôle le manifeste, la base, les extractions, les observations
+et leurs ancrages, ainsi que les originaux, sans restaurer.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une
