@@ -277,6 +277,42 @@ l'erreur est apparue. Les empreintes détectent certaines corruptions, pas une
 falsification coordonnée ; le registre reste destiné à un environnement local de
 confiance.
 
+
+## Vue descriptive d'un émetteur
+
+Pour consulter ensemble les versions d'une identité candidate et ses liens :
+
+```sh
+python -m sigma_documents issuer-view --key alpha-local
+# Limiter explicitement à une version de l'identité :
+python -m sigma_documents issuer-view --key alpha-local --issuer-version 1
+```
+
+La sortie JSON présente les versions sélectionnées, puis chaque lien avec son
+`current_status`, son invalidation éventuelle, l'observation complète (citation,
+page et références de document) et toutes ses normalisations enregistrées. Les
+liens invalidés sont **inclus**, pas présentés comme valides ; le filtre par version
+ne les masque pas. Une même observation liée à plusieurs versions apparaît plusieurs
+fois, une par lien. Aucune observation non liée n'est supposée appartenir à cet
+émetteur. Une liste vide de normalisations signifie qu'aucune n'est enregistrée,
+pas que la valeur est nulle ; un zéro textuel reste distinct d'une absence.
+
+La vue ne choisit pas entre plusieurs interprétations numériques, ne fait aucun
+calcul financier et ne comporte pas les diagnostics techniques historiques. Elle
+ne prouve pas l'identité, la cotation ou l'attribution ; `financial_validation` reste
+`non_evaluee`. Les liens sont toujours limités à une même version documentaire,
+comme expliqué ci-dessus. Cette commande ne crée pas de rapport sauvegardé : elle
+compose les données dans **un seul instantané de lecture SQLite** ; `generated_at`
+indique la fin de sa production, pas l'heure à laquelle l'information était connue.
+Un changement ultérieur n'apparaît qu'en relançant la commande.
+
+Les empreintes et références des éléments affichés sont contrôlées, mais la vue ne
+relit pas l'original archivé et n'atteste ni son état actuel, ni l'authenticité des
+données. Elle peut donc afficher une référence même si le fichier original a depuis
+disparu ; utiliser les contrôles et sauvegardes dédiés pour examiner les originaux.
+Le JSON peut contenir des citations ou motifs sensibles : protéger tout fichier
+créé par redirection, qui n'est pas sauvegardé automatiquement par SIGMA.
+
 ## Diagnostic technique préliminaire
 
 Pour une normalisation déjà enregistrée :
@@ -330,7 +366,7 @@ Une chaîne illisible ou incohérente interrompt la commande. Si vous redirigez 
 JSON vers un fichier, protégez et sauvegardez ce fichier séparément.
 
 `quality-check`, `list-quality`, `show-quality`, `list-issuers`, `issuer-history`,
-`list-issuer-links` et `show-issuer-link` ouvrent le registre en lecture seule ;
+`list-issuer-links`, `show-issuer-link` et `issuer-view` ouvrent le registre en lecture seule ;
 SQLite peut créer des fichiers techniques de journalisation selon sa configuration.
 Ils refusent un ancien schéma plutôt que de le migrer : sauvegarder d'abord le registre,
 puis utiliser une commande normale de la version actuelle pour déclencher la migration.
