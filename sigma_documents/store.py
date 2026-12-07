@@ -139,6 +139,26 @@ CREATE TABLE IF NOT EXISTS quality_reports (
 """
 
 
+_ISSUERS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS issuers (
+    id TEXT PRIMARY KEY,
+    local_key TEXT NOT NULL UNIQUE
+)
+"""
+
+_ISSUER_VERSIONS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS issuer_versions (
+    issuer_id TEXT NOT NULL REFERENCES issuers(id),
+    version INTEGER NOT NULL CHECK(version > 0),
+    extraction_id TEXT NOT NULL REFERENCES extractions(id),
+    payload TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY(issuer_id, version)
+)
+"""
+
+
 class DocumentStore:
     """SQLite index and immutable, content-addressed files in one local directory.
 
@@ -159,7 +179,7 @@ class DocumentStore:
                 raise RegistryError("Registre introuvable.")
             with closing(self._connect()) as db:
                 version = db.execute("PRAGMA user_version").fetchone()[0]
-                if version != 5:
+                if version != 6:
                     raise RegistryError("Schéma incompatible avec le diagnostic en lecture seule ; sauvegarder puis migrer le registre.")
             return
         self.root.mkdir(parents=True, exist_ok=True)
@@ -167,15 +187,15 @@ class DocumentStore:
         self.staging.mkdir(exist_ok=True)
         with closing(self._connect()) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5):
+            if version not in (0, 1, 2, 3, 4, 5, 6):
                 raise RegistryError(f"Version de base non prise en charge : {version}.")
-            if version < 5:
+            if version < 6:
                 # DDL and version update are transactional. Preserve the old
                 # database on failure and recheck after acquiring the lock.
                 db.execute("BEGIN IMMEDIATE")
                 try:
                     version = db.execute("PRAGMA user_version").fetchone()[0]
-                    if version not in (0, 1, 2, 3, 4, 5):
+                    if version not in (0, 1, 2, 3, 4, 5, 6):
                         raise RegistryError(f"Version de base non prise en charge : {version}.")
                     if version < 2:
                         for statement in _SCHEMA.split(";"):
@@ -188,7 +208,10 @@ class DocumentStore:
                         db.execute(_NORMALIZATION_SCHEMA)
                     if version < 5:
                         db.execute(_QUALITY_REPORT_SCHEMA)
-                        db.execute("PRAGMA user_version = 5")
+                    if version < 6:
+                        db.execute(_ISSUERS_SCHEMA)
+                        db.execute(_ISSUER_VERSIONS_SCHEMA)
+                        db.execute("PRAGMA user_version = 6")
                     db.commit()
                 except BaseException:
                     db.rollback()

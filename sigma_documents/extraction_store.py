@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import uuid
 from contextlib import closing
 from datetime import datetime, timezone
@@ -14,6 +15,8 @@ from .store import DocumentStore, RegistryError, _required
 
 def _decode(payload: str, digest: str, source: str, document_id: str,
             version: int, original_digest: str) -> dict[str, Any]:
+    if not isinstance(original_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", original_digest):
+        raise RegistryError("Empreinte de l'original invalide dans le registre.")
     if not isinstance(payload, str) or not isinstance(digest, str):
         raise RegistryError("Extraction enregistrée invalide.")
     if hashlib.sha256(payload.encode("utf-8")).hexdigest() != digest:

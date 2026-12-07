@@ -14,6 +14,7 @@ from .observations import get_observation, list_observations, save_observation
 from .normalization import get_normalization, list_normalizations, save_normalization
 from .quality import quality_report
 from .quality_history import get_quality_report, list_quality_reports, save_quality_report
+from .issuers import issuer_history, list_issuers, save_issuer
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -82,6 +83,16 @@ def main(argv: list[str] | None = None) -> int:
     quality_list.add_argument("--normalization-id", required=True)
     quality_show = commands.add_parser("show-quality", help="Consulter un diagnostic enregistré")
     quality_show.add_argument("--id", required=True)
+    for name in ("issuer-add", "issuer-revise"):
+        issuer = commands.add_parser(name, help="Enregistrer un émetteur candidat" if name == "issuer-add" else "Ajouter une version d'émetteur")
+        issuer.add_argument("--key", required=True, help="Clé locale, non officielle")
+        issuer.add_argument("--name", required=True, help="Nom exact présent dans la citation")
+        issuer.add_argument("--extraction-id", required=True)
+        issuer.add_argument("--page", type=int, required=True)
+        issuer.add_argument("--quote", required=True, help="Citation exacte et unique sur la page")
+    commands.add_parser("list-issuers", help="Lister les émetteurs candidats")
+    issuer_show = commands.add_parser("issuer-history", help="Consulter l'historique d'un émetteur")
+    issuer_show.add_argument("--key", required=True)
     backup = commands.add_parser("backup", help="Sauvegarder le registre local")
     backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
     verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
@@ -108,10 +119,12 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command in ("extract-text", "extract-save", "list-extractions", "show-extraction",
                               "observe-add", "list-observations", "show-observation",
                               "normalize-add", "list-normalizations", "show-normalization", "quality-check",
-                              "quality-save", "list-quality", "show-quality"):
+                              "quality-save", "list-quality", "show-quality",
+                              "issuer-add", "issuer-revise", "list-issuers", "issuer-history"):
             if not (args.storage / "registry.sqlite3").is_file():
                 raise RegistryError("Registre introuvable.")
-            store = DocumentStore(args.storage, read_only=(args.command in ("quality-check", "list-quality", "show-quality")))
+            store = DocumentStore(args.storage, read_only=(args.command in ("quality-check", "list-quality", "show-quality",
+                                                                            "list-issuers", "issuer-history")))
             if args.command == "extract-text":
                 result = extract_pdf_text(store, args.source, args.document_id, args.version)
             elif args.command == "extract-save":
@@ -141,8 +154,15 @@ def main(argv: list[str] | None = None) -> int:
                 result = save_quality_report(store, args.normalization_id)
             elif args.command == "list-quality":
                 result = list_quality_reports(store, args.normalization_id)
-            else:
+            elif args.command == "show-quality":
                 result = get_quality_report(store, args.id)
+            elif args.command in ("issuer-add", "issuer-revise"):
+                result = save_issuer(store, args.key, args.name, args.extraction_id, args.page,
+                                     args.quote, revise=(args.command == "issuer-revise"))
+            elif args.command == "list-issuers":
+                result = list_issuers(store)
+            else:
+                result = issuer_history(store, args.key)
         else:
             result = DocumentStore(args.storage).history(args.source, args.document_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))

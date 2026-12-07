@@ -92,10 +92,10 @@ la base locale et incluses dans les sauvegardes du registre. Les fichiers créé
 manuellement par redirection restent sous votre responsabilité et ne sont pas
 sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
 
-Le registre passe automatiquement des schémas 1 à 4 au schéma 5 à sa prochaine
+Le registre passe automatiquement des schémas 1 à 5 au schéma 6 à sa prochaine
 ouverture. La migration est transactionnelle et conserve les documents et extractions
 existants ; faites une sauvegarde avant toute mise à jour. Les sauvegardes des
-schémas 1 à 4 restent vérifiables et restaurables par cette version ; une ancienne
+schémas 1 à 5 restent vérifiables et restaurables par cette version ; une ancienne
 version du logiciel ne sait pas nécessairement utiliser un registre migré. L'historique
 est préservé par les commandes du prototype, mais n'est pas protégé contre une
 modification directe de la base par un autre programme.
@@ -177,6 +177,41 @@ n'est inventé. Il faut vérifier le document, le format, l'unité, le périmèt
 période avant toute utilisation financière. Il n'existe pas encore de validation D1
 complète ni de calcul de ratios.
 
+## Référentiel candidat des émetteurs
+
+Le prototype permet d'enregistrer manuellement une **identité candidate**, liée à
+une extraction, une page et une citation exacte. Exemple fictif, après avoir importé
+et extrait un document dont la page 1 contient exactement la citation indiquée :
+
+```sh
+python -m sigma_documents issuer-add --key alpha-local --name 'ALPHA SA' \
+  --extraction-id IDENTIFIANT_EXTRACTION --page 1 \
+  --quote 'Entreprise ALPHA SA publie un resultat : 100'
+python -m sigma_documents list-issuers
+python -m sigma_documents issuer-history --key alpha-local
+```
+
+La clé est un identifiant **local choisi par l'utilisateur**, unique dans ce registre ;
+ce n'est ni un identifiant officiel ni un symbole boursier. Les espaces de début et
+de fin sont supprimés et la clé reste sensible à la casse. Chaque émetteur reçoit
+aussi un identifiant stable généré par SIGMA. Deux clés différentes peuvent désigner
+la même entreprise : aucun rapprochement automatique des doublons réels n'est fait.
+Aucune entreprise réelle n'est préchargée.
+
+Le nom doit figurer exactement dans une citation unique de la page extraite, et
+l'empreinte du document original est contrôlée avant l'enregistrement. La présence
+d'un nom dans une citation ne prouve toutefois pas l'identité légale de l'émetteur,
+l'autorité de la source ou sa cotation à la BRVM : le statut reste `a_verifier` et
+la cotation `non_evalue`. La clé, le nom et la citation ne sont pas des validations
+métier. Les périodes de validité sont inconnues ; `recorded_at` indique seulement
+quand SIGMA a enregistré cette version.
+
+Une correction nécessite la commande `issuer-revise` avec toutes les mêmes options ;
+elle ajoute une version sans effacer l'ancienne. Une répétition identique ne crée
+pas de nouvelle version. Les versions et leurs références sont incluses dans les
+sauvegardes. Le registre ne gère pas encore les titres, les ISIN, les symboles, les
+radiations, ni le rattachement d'une observation financière à un émetteur.
+
 ## Diagnostic technique préliminaire
 
 Pour une normalisation déjà enregistrée :
@@ -229,7 +264,8 @@ le rapport a été produit ou enregistré : il peut contenir des contrôles en `
 Une chaîne illisible ou incohérente interrompt la commande. Si vous redirigez du
 JSON vers un fichier, protégez et sauvegardez ce fichier séparément.
 
-`quality-check`, `list-quality` et `show-quality` ouvrent le registre en lecture seule ;
+`quality-check`, `list-quality`, `show-quality`, `list-issuers` et `issuer-history`
+ouvrent le registre en lecture seule ;
 SQLite peut créer des fichiers techniques de journalisation selon sa configuration.
 Ils refusent un ancien schéma plutôt que de le migrer : sauvegarder d'abord le registre,
 puis utiliser une commande normale de la version actuelle pour déclencher la migration.
@@ -237,7 +273,8 @@ puis utiliser une commande normale de la version actuelle pour déclencher la mi
 ## Sauvegarde et restauration locales
 
 Les sauvegardes contiennent les documents, leurs métadonnées, les extractions,
-les observations, les normalisations et les diagnostics enregistrés : les conserver
+les observations, les normalisations, les diagnostics et les émetteurs candidats
+avec leurs versions : les conserver
 à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
 Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
 chaque destination doit être un nouveau répertoire, jamais un registre existant.
@@ -260,8 +297,8 @@ SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenti
 si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 
 `verify-backup` contrôle le manifeste, la base, les extractions, les observations,
-les normalisations, les diagnostics enregistrés et leurs ancrages, ainsi que les
-originaux, sans restaurer ni réexécuter les diagnostics historiques.
+les normalisations, les diagnostics, les versions d'émetteurs et leurs ancrages,
+ainsi que les originaux, sans restaurer ni réexécuter les diagnostics historiques.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une
