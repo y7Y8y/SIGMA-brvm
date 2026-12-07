@@ -99,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     link.add_argument("--key", required=True, help="Clé locale de l'émetteur")
     link.add_argument("--issuer-version", type=int, required=True, help="Version exacte de l'émetteur")
     link.add_argument("--observation-id", required=True)
+    link.add_argument("--allow-cross-document", action="store_true",
+                      help="Autoriser explicitement des versions documentaires différentes")
     links = commands.add_parser("list-issuer-links", help="Lister les rattachements d'un émetteur")
     links.add_argument("--key", required=True)
     links.add_argument("--issuer-version", type=int, help="Filtrer par version exacte")
@@ -183,7 +185,8 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "issuer-history":
                 result = issuer_history(store, args.key)
             elif args.command == "issuer-link-add":
-                result = save_link(store, args.key, args.issuer_version, args.observation_id)
+                result = save_link(store, args.key, args.issuer_version, args.observation_id,
+                                   allow_cross_document=args.allow_cross_document)
             elif args.command == "issuer-view":
                 result = issuer_view(store, args.key, args.issuer_version)
             elif args.command == "issuer-link-invalidate":

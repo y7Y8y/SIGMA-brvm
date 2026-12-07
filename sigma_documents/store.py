@@ -205,7 +205,7 @@ class DocumentStore:
                 raise RegistryError("Registre introuvable.")
             with closing(self._connect()) as db:
                 version = db.execute("PRAGMA user_version").fetchone()[0]
-                if version != 8:
+                if version != 9:
                     raise RegistryError("Schéma incompatible avec le diagnostic en lecture seule ; sauvegarder puis migrer le registre.")
             return
         self.root.mkdir(parents=True, exist_ok=True)
@@ -213,15 +213,15 @@ class DocumentStore:
         self.staging.mkdir(exist_ok=True)
         with closing(self._connect()) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+            if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9):
                 raise RegistryError(f"Version de base non prise en charge : {version}.")
-            if version < 8:
+            if version < 9:
                 # DDL and version update are transactional. Preserve the old
                 # database on failure and recheck after acquiring the lock.
                 db.execute("BEGIN IMMEDIATE")
                 try:
                     version = db.execute("PRAGMA user_version").fetchone()[0]
-                    if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+                    if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9):
                         raise RegistryError(f"Version de base non prise en charge : {version}.")
                     if version < 2:
                         for statement in _SCHEMA.split(";"):
@@ -241,7 +241,10 @@ class DocumentStore:
                         db.execute(_ISSUER_OBSERVATION_LINKS_SCHEMA)
                     if version < 8:
                         db.execute(_LINK_INVALIDATIONS_SCHEMA)
-                        db.execute("PRAGMA user_version = 8")
+                    # Version 9 permits a new, cross-document link payload.
+                    # Bump even without DDL so older software refuses the new format.
+                    if version < 9:
+                        db.execute("PRAGMA user_version = 9")
                     db.commit()
                 except BaseException:
                     db.rollback()

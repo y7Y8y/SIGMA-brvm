@@ -198,7 +198,7 @@ def test_backup_v4_restore_and_migration_preserve_normalization(candidate, tmp_p
         DocumentStore(tmp_path / "restored", read_only=True)
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 9
     assert list_quality_reports(upgraded, normalization["id"]) == []
     assert save_quality_report(upgraded, normalization["id"])["qualification"] == "non_evaluee"
     assert verify_backup(tmp_path / "backup-v4")["valid"]

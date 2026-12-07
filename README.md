@@ -92,10 +92,10 @@ la base locale et incluses dans les sauvegardes du registre. Les fichiers créé
 manuellement par redirection restent sous votre responsabilité et ne sont pas
 sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
 
-Le registre passe automatiquement des schémas 1 à 7 au schéma 8 à sa prochaine
+Le registre passe automatiquement des schémas 1 à 8 au schéma 9 à sa prochaine
 ouverture. La migration est transactionnelle et conserve les documents et extractions
 existants ; faites une sauvegarde avant toute mise à jour. Les sauvegardes des
-schémas 1 à 7 restent vérifiables et restaurables par cette version ; une ancienne
+schémas 1 à 8 restent vérifiables et restaurables par cette version ; une ancienne
 version du logiciel ne sait pas nécessairement utiliser un registre migré. L'historique
 est préservé par les commandes du prototype, mais n'est pas protégé contre une
 modification directe de la base par un autre programme.
@@ -220,6 +220,9 @@ version de l'émetteur et l'identifiant d'observation :
 ```sh
 python -m sigma_documents issuer-link-add --key alpha-local --issuer-version 1 \
   --observation-id IDENTIFIANT_OBSERVATION
+# Si identité et observation proviennent de versions documentaires distinctes :
+python -m sigma_documents issuer-link-add --key alpha-local --issuer-version 1 \
+  --observation-id IDENTIFIANT_OBSERVATION --allow-cross-document
 python -m sigma_documents list-issuer-links --key alpha-local
 python -m sigma_documents list-issuer-links --key alpha-local --issuer-version 1
 python -m sigma_documents show-issuer-link --id IDENTIFIANT_LIEN
@@ -229,20 +232,27 @@ python -m sigma_documents issuer-link-invalidate --id IDENTIFIANT_LIEN \
 ```
 
 Ce rattachement est une déclaration humaine, toujours `a_verifier`, et non une
-validation. Le prototype exige que l'identité candidate et l'observation proviennent
-de la **même version du même document** (source, identifiant, numéro de version et
-empreinte de l'original), même si leurs extractions sont différentes. Cette règle
-conservatrice empêche pour l'instant de relier une identité et une observation venant
-de documents ou versions distincts, même si elles concernent la même entreprise.
+validation. Par défaut, l'identité candidate et l'observation doivent provenir de la
+**même version du même document** (source, identifiant, version et empreinte), même
+si leurs extractions sont différentes. Pour associer des documents différents, ou
+des versions différentes d'un même document, il faut autoriser explicitement le
+rattachement avec `--allow-cross-document`, y compris en cas de répétition.
+Cette option ne vérifie pas que les deux citations concernent la même entreprise.
 
 Le lien enregistre les identifiants et empreintes de la version d'émetteur et de
-l'observation, la référence et l'empreinte de l'original, la date UTC et sa méthode.
-Les pages et citations restent consultables par `issuer-history` et
-`show-observation` ; celles-ci et leurs extractions sont vérifiées par la chaîne de
-provenance. L'original doit être présent et intact au moment de l'ajout. Une
-répétition de la même association est sans effet ; les liens existants ne changent
-pas lorsqu'une nouvelle version d'émetteur est créée. Plusieurs émetteurs candidats
-peuvent être associés à une observation : le système ne choisit pas le bon.
+l'observation, la date UTC et sa méthode. Un lien interdocuments (format 2) contient
+séparément `issuer_document` et `observation_document`, chacun avec source,
+identifiant, version, empreinte d'original, extraction et page. Les champs
+`source`, `document_id`, `document_version` et `original_sha256` à la racine du lien
+continuent de désigner le document de l'observation. Les liens historiques et les
+nouveaux liens provenant d'une même version documentaire restent au format 1 sans
+être réécrits. Les citations et leurs positions restent consultables par
+`issuer-history` et `show-observation` et sont contrôlées par la chaîne de provenance.
+Les deux originaux doivent être présents et intacts au moment de l'ajout, y compris
+lors d'une répétition. Une répétition de la même association est sans effet ; les
+liens existants ne changent pas lorsqu'une nouvelle version d'émetteur est créée.
+Plusieurs émetteurs candidats peuvent être associés à une observation : le système
+ne choisit pas le bon.
 
 La présence dans le même document **ne prouve pas** que la valeur concerne cet
 émetteur (filiales, comparaisons ou tableaux peuvent prêter à confusion), ni que sa
@@ -270,8 +280,8 @@ Dans cette version, **l'invalidation est irréversible par les commandes** : une
 répétition avec le même motif ne crée pas de nouvel événement ; un autre motif est
 refusé. Il n'y a ni modification du motif, ni réactivation, ni suppression, ni
 recréation du même triplet émetteur/version/observation. Pour une attribution corrigée,
-il faut créer un autre lien avec les références correctes, lorsque la règle du même
-document le permet ; ne pas contourner cela en modifiant directement la base. Les
+il faut créer un autre lien avec les références correctes ; ne pas contourner cela
+en modifiant directement la base. Les
 dates indiquent les enregistrements selon l'horloge locale et ne prouvent pas quand
 l'erreur est apparue. Les empreintes détectent certaines corruptions, pas une
 falsification coordonnée ; le registre reste destiné à un environnement local de
@@ -300,7 +310,7 @@ pas que la valeur est nulle ; un zéro textuel reste distinct d'une absence.
 La vue ne choisit pas entre plusieurs interprétations numériques, ne fait aucun
 calcul financier et ne comporte pas les diagnostics techniques historiques. Elle
 ne prouve pas l'identité, la cotation ou l'attribution ; `financial_validation` reste
-`non_evaluee`. Les liens sont toujours limités à une même version documentaire,
+`non_evaluee`. Les liens interdocuments nécessitent une autorisation explicite,
 comme expliqué ci-dessus. Cette commande ne crée pas de rapport sauvegardé : elle
 compose les données dans **un seul instantané de lecture SQLite** ; `generated_at`
 indique la fin de sa production, pas l'heure à laquelle l'information était connue.

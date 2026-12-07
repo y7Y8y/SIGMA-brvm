@@ -150,7 +150,7 @@ def test_backward_compatible_v1_backup_restore_and_migration(setup_registry, tmp
         assert db.execute("PRAGMA user_version").fetchone()[0] == 1
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 9
     assert upgraded.history("source", "rapport") == history
     assert list_extractions(upgraded, "source", "rapport") == []
     assert save_extraction(upgraded, "source", "rapport")["document_version"] == 1

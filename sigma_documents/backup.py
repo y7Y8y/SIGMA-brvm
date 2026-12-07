@@ -48,7 +48,7 @@ def _database_contents(path: Path) -> list[str]:
         with closing(_read_db(path, immutable=True)) as db:
             db.execute("PRAGMA trusted_schema = OFF")
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (1, 2, 3, 4, 5, 6, 7, 8):
+            if version not in (1, 2, 3, 4, 5, 6, 7, 8, 9):
                 raise RegistryError("Version de registre non prise en charge.")
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise RegistryError("La base de données a échoué au contrôle d'intégrité.")
@@ -66,7 +66,7 @@ def _database_contents(path: Path) -> list[str]:
             if version >= 6:
                 verify_database_issuers(db)
             if version >= 7:
-                verify_database_links(db, include_invalidations=version >= 8)
+                verify_database_links(db, include_invalidations=version >= 8, allow_cross_document=version >= 9)
     except sqlite3.Error as exc:
         raise RegistryError(f"Base de données invalide : {exc}") from exc
     if any(not isinstance(value, str) or not _DIGEST.fullmatch(value) for value in hashes):

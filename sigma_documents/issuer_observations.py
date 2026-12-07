@@ -1,4 +1,4 @@
-"""Manual candidate links: issuer version ↔ observation from the same document version."""
+"""Manual candidate links with independently verifiable document provenance."""
 from __future__ import annotations
 
 import hashlib
@@ -33,16 +33,21 @@ def _load_observation(db: sqlite3.Connection, observation_id: str) -> tuple[dict
     return _observation_record(row, extraction), extraction
 
 
+_DOCUMENT_FIELDS = ("source", "document_id", "document_version", "original_sha256")
+
+
+def _same_document(issuer: dict[str, Any], observation: dict[str, Any]) -> bool:
+    return all(issuer["issuer"][field] == observation[field] for field in _DOCUMENT_FIELDS)
+
+
 def _build_payload(link_id: str, recorded_at: str, issuer: dict[str, Any],
                    observation: dict[str, Any]) -> dict[str, Any]:
     if not _utc_timestamp(recorded_at):
         raise RegistryError("Date d'enregistrement du lien invalide.")
-    identity = issuer["issuer"]
     # Presence in a shared document is only a necessary condition, not evidence
     # that the cited number really belongs to the issuer (subsidiaries, tables,
     # benchmarks and context must still be checked by a human).
-    fields = ("source", "document_id", "document_version", "original_sha256")
-    if any(identity[field] != observation[field] for field in fields):
+    if not _same_document(issuer, observation):
         raise RegistryError("L'émetteur et l'observation doivent provenir de la même version du document.")
     return {
         "schema_version": 1,
@@ -63,7 +68,36 @@ def _build_payload(link_id: str, recorded_at: str, issuer: dict[str, Any],
     }
 
 
-def _decode(row: Any, issuer: dict[str, Any], observation: dict[str, Any]) -> dict[str, Any]:
+def _build_cross_document_payload(link_id: str, recorded_at: str, issuer: dict[str, Any],
+                                  observation: dict[str, Any]) -> dict[str, Any]:
+    if not _utc_timestamp(recorded_at):
+        raise RegistryError("Date d'enregistrement du lien invalide.")
+    if _same_document(issuer, observation):
+        raise RegistryError("Le format interdocuments exige deux versions documentaires distinctes.")
+    identity = issuer["issuer"]
+    citation = observation["observation"]
+    document_fields = (*_DOCUMENT_FIELDS, "extraction_id", "extraction_sha256", "page")
+    return {
+        "schema_version": 2,
+        "method": "association-manuelle-interdocuments-v2",
+        "id": link_id,
+        "recorded_at": recorded_at,
+        "issuer_id": issuer["id"],
+        "issuer_key": issuer["local_key"],
+        "issuer_version": issuer["version"],
+        "issuer_sha256": issuer["issuer_sha256"],
+        "observation_id": observation["id"],
+        "observation_sha256": observation["observation_sha256"],
+        # Historical top-level fields describe the observation document.
+        **{field: observation[field] for field in _DOCUMENT_FIELDS},
+        "issuer_document": {field: identity[field] for field in document_fields},
+        "observation_document": {field: citation[field] for field in document_fields},
+        "status": "a_verifier",
+    }
+
+
+def _decode(row: Any, issuer: dict[str, Any], observation: dict[str, Any],
+            *, allow_cross_document: bool = True) -> dict[str, Any]:
     payload, digest = row["payload"], row["sha256"]
     if not isinstance(payload, str) or not isinstance(digest, str):
         raise RegistryError("Lien enregistré invalide.")
@@ -74,7 +108,12 @@ def _decode(row: Any, issuer: dict[str, Any], observation: dict[str, Any]) -> di
         if (not isinstance(data, dict) or row["issuer_id"] != issuer["id"] or
                 row["issuer_version"] != issuer["version"] or row["observation_id"] != observation["id"]):
             raise ValueError
-        expected = _build_payload(row["id"], row["recorded_at"], issuer, observation)
+        if data.get("schema_version") == 1:
+            expected = _build_payload(row["id"], row["recorded_at"], issuer, observation)
+        elif data.get("schema_version") == 2 and allow_cross_document:
+            expected = _build_cross_document_payload(row["id"], row["recorded_at"], issuer, observation)
+        else:
+            raise ValueError
         if json.dumps(data, sort_keys=True) != json.dumps(expected, sort_keys=True):
             raise ValueError
     except (KeyError, TypeError, ValueError, RegistryError) as exc:
@@ -82,14 +121,14 @@ def _decode(row: Any, issuer: dict[str, Any], observation: dict[str, Any]) -> di
     return data
 
 
-def _record(row: Any, issuer: dict[str, Any], observation: dict[str, Any]) -> dict[str, Any]:
+def _record(row: Any, issuer: dict[str, Any], observation: dict[str, Any],
+            *, allow_cross_document: bool = True) -> dict[str, Any]:
     return {
         "id": row["id"],
         "recorded_at": row["recorded_at"],
         "link_sha256": row["sha256"],
-        "link": _decode(row, issuer, observation),
+        "link": _decode(row, issuer, observation, allow_cross_document=allow_cross_document),
     }
-
 
 
 def _invalidation_payload(event_id: str, recorded_at: str, link: dict[str, Any], reason: str) -> dict[str, Any]:
@@ -174,9 +213,11 @@ def invalidate_link(store: DocumentStore, link_id: str, reason: str) -> dict[str
 
 
 def save_link(store: DocumentStore, issuer_key: str, issuer_version: int,
-              observation_id: str) -> dict[str, Any]:
+              observation_id: str, *, allow_cross_document: bool = False) -> dict[str, Any]:
     """Append a user-declared link, without promoting either input to validated data."""
     store._assert_writable()
+    if not isinstance(allow_cross_document, bool):
+        raise RegistryError("L'autorisation interdocuments doit être explicite.")
     issuer_key = _required(issuer_key, "La clé locale de l'émetteur")
     observation_id = _required(observation_id, "L'identifiant de l'observation")
     if not isinstance(issuer_version, int) or isinstance(issuer_version, bool) or issuer_version < 1:
@@ -189,7 +230,12 @@ def save_link(store: DocumentStore, issuer_key: str, issuer_version: int,
                 raise RegistryError("Émetteur introuvable.")
             issuer = _load_issuer(db, issuer_id_row["id"], issuer_version)
             observation, extraction = _load_observation(db, observation_id)
+            same_document = _same_document(issuer, observation)
+            if not same_document and not allow_cross_document:
+                raise RegistryError("L'émetteur et l'observation doivent provenir de la même version du document ; pour une association interdocuments, autorisation explicite requise.")
             _assert_original_available(store, extraction)
+            if not same_document:
+                _assert_original_available(store, issuer["issuer"])
             existing = db.execute(
                 "SELECT * FROM issuer_observation_links WHERE issuer_id = ? AND issuer_version = ? AND observation_id = ?",
                 (issuer["id"], issuer_version, observation_id),
@@ -202,7 +248,8 @@ def save_link(store: DocumentStore, issuer_key: str, issuer_version: int,
             else:
                 link_id = str(uuid.uuid4())
                 recorded_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
-                data = _build_payload(link_id, recorded_at, issuer, observation)
+                builder = _build_payload if same_document else _build_cross_document_payload
+                data = builder(link_id, recorded_at, issuer, observation)
                 payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
                 digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
                 db.execute("""INSERT INTO issuer_observation_links
@@ -255,7 +302,8 @@ def list_links(store: DocumentStore, issuer_key: str, issuer_version: int | None
         return result
 
 
-def verify_database_links(db: sqlite3.Connection, *, include_invalidations: bool = True) -> None:
+def verify_database_links(db: sqlite3.Connection, *, include_invalidations: bool = True,
+                          allow_cross_document: bool = True) -> None:
     """Verify link hashes and provenance, not the financial meaning of any link."""
     previous_factory = db.row_factory
     try:
@@ -263,7 +311,7 @@ def verify_database_links(db: sqlite3.Connection, *, include_invalidations: bool
         for row in db.execute("SELECT * FROM issuer_observation_links"):
             issuer = _load_issuer(db, row["issuer_id"], row["issuer_version"])
             observation, _ = _load_observation(db, row["observation_id"])
-            link = _record(row, issuer, observation)
+            link = _record(row, issuer, observation, allow_cross_document=allow_cross_document)
             if include_invalidations:
                 _with_status(db, link)
     finally:

@@ -224,7 +224,7 @@ def test_v3_backup_restores_and_migrates_without_losing_observation(registry, tm
         assert db.execute("PRAGMA user_version").fetchone()[0] == 3
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 9
     assert get_observation(upgraded, observation["id"]) == observation
     assert list_normalizations(upgraded, observation["id"]) == []
     assert save_normalization(upgraded, observation["id"], "virgule", "espace")["created"]

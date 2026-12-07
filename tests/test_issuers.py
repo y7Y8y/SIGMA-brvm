@@ -306,7 +306,7 @@ def test_v5_backup_restores_and_migrates_with_existing_quality_report(registry, 
         DocumentStore(tmp_path / "restored", read_only=True)
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 8
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 9
     assert get_quality_report(upgraded, report["id"]) == report
     assert list_issuers(upgraded) == []
     assert create_issuer(upgraded, extraction)["created"]
