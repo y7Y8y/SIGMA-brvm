@@ -51,6 +51,39 @@ Git soi-même. Ne jamais utiliser ce prototype avec des documents sensibles sans
 évaluer les permissions, le chiffrement et les sauvegardes. Ne pas mettre en ligne
 le répertoire de données. Vérifier les droits d'utilisation des documents.
 
+## Sauvegarde et restauration locales
+
+Les sauvegardes contiennent les documents et leurs métadonnées : les conserver à
+un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
+Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
+chaque destination doit être un nouveau répertoire, jamais un registre existant.
+
+```sh
+# Les chemins ci-dessous sont des exemples ; adapter le nom de la sauvegarde.
+mkdir -p "$HOME/sigma-sauvegardes"
+python -m sigma_documents backup "$HOME/sigma-sauvegardes/copie-01"
+python -m sigma_documents verify-backup "$HOME/sigma-sauvegardes/copie-01"
+python -m sigma_documents restore "$HOME/sigma-sauvegardes/copie-01" "$HOME/sigma-restaure-01"
+python -m sigma_documents --storage "$HOME/sigma-restaure-01" list
+```
+
+`backup` utilise le registre `.sigma-data/` par défaut ; pour un autre registre,
+placer `--storage /chemin/registre` avant `backup`. L'opération prend un instantané
+SQLite cohérent et copie les originaux référencés par les versions, tout en
+bloquant les écritures du registre pendant la copie. Les fichiers temporaires et
+objets non référencés ne sont pas sauvegardés. Un manifeste et les empreintes
+SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenticité
+si quelqu'un peut modifier à la fois les fichiers et le manifeste.
+
+`verify-backup` contrôle le manifeste, la base et les originaux sans restaurer.
+`restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
+nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
+partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une
+destination réservée vide. Les opérations supposent un stockage local de confiance : elles ne protègent pas contre les
+modifications directes par d'autres programmes, ni contre les pannes du support.
+La restauration a été testée avec des données synthétiques sous Linux ; cela ne
+constitue pas une validation complète de reprise après sinistre.
+
 ## Limites de ce premier lot
 
 - Stockage sur une machine locale de confiance, sans authentification ni chiffrement.

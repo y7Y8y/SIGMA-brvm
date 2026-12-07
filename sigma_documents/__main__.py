@@ -7,6 +7,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from .backup import create_backup, restore_backup, verify_backup
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -32,18 +33,31 @@ def main(argv: list[str] | None = None) -> int:
     show = commands.add_parser("show", help="Voir l'historique d'un document")
     show.add_argument("--source", required=True)
     show.add_argument("--document-id", required=True)
+    backup = commands.add_parser("backup", help="Sauvegarder le registre local")
+    backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
+    verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
+    verify.add_argument("backup", type=Path, help="Répertoire de sauvegarde")
+    restore = commands.add_parser("restore", help="Restaurer vers un nouveau répertoire")
+    restore.add_argument("backup", type=Path, help="Répertoire de sauvegarde")
+    restore.add_argument("destination", type=Path, help="Nouveau répertoire de registre")
     args = parser.parse_args(argv)
 
     try:
-        store = DocumentStore(args.storage)
-        if args.command in ("register", "revise"):
+        if args.command == "backup":
+            result = create_backup(args.storage, args.destination)
+        elif args.command == "verify-backup":
+            result = verify_backup(args.backup)
+        elif args.command == "restore":
+            result = restore_backup(args.backup, args.destination)
+        elif args.command in ("register", "revise"):
+            store = DocumentStore(args.storage)
             metadata = Metadata(args.source, args.document_id, args.title, args.acquired,
                                 args.published, args.period_start, args.period_end)
             result = store.save(args.file, metadata, revise=args.command == "revise")
         elif args.command == "list":
-            result = store.list_documents()
+            result = DocumentStore(args.storage).list_documents()
         else:
-            result = store.history(args.source, args.document_id)
+            result = DocumentStore(args.storage).history(args.source, args.document_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (RegistryError, OSError, sqlite3.Error) as exc:
