@@ -162,6 +162,7 @@ def _record(row: Any, observation: dict[str, Any], page_text: str) -> dict[str, 
 def save_normalization(store: DocumentStore, observation_id: str, decimal_separator: str,
                        group_separator: str) -> dict[str, Any]:
     """Record a reproducible, explicitly configured interpretation of one observation."""
+    store._assert_writable()
     observation_id = _required(observation_id, "L'identifiant de l'observation")
     with closing(store._connect()) as db:
         db.execute("BEGIN IMMEDIATE")

@@ -137,14 +137,23 @@ class DocumentStore:
     version pointing to a partially copied object.
     """
 
-    def __init__(self, root: str | Path = ".sigma-data"):
+    def __init__(self, root: str | Path = ".sigma-data", *, read_only: bool = False):
         self.root = Path(root)
         self.objects = self.root / "objects"
         self.staging = self.root / "staging"
+        self.db_path = self.root / "registry.sqlite3"
+        self._read_only = read_only
+        if read_only:
+            if not self.db_path.is_file():
+                raise RegistryError("Registre introuvable.")
+            with closing(self._connect()) as db:
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                if version != 4:
+                    raise RegistryError("Schéma incompatible avec le diagnostic en lecture seule ; sauvegarder puis migrer le registre.")
+            return
         self.root.mkdir(parents=True, exist_ok=True)
         self.objects.mkdir(exist_ok=True)
         self.staging.mkdir(exist_ok=True)
-        self.db_path = self.root / "registry.sqlite3"
         with closing(self._connect()) as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version not in (0, 1, 2, 3, 4):
@@ -173,10 +182,18 @@ class DocumentStore:
                     raise
 
     def _connect(self) -> sqlite3.Connection:
-        db = sqlite3.connect(self.db_path, timeout=30)
+        if self._read_only:
+            db = sqlite3.connect(self.db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
+            db.execute("PRAGMA query_only = ON")
+        else:
+            db = sqlite3.connect(self.db_path, timeout=30)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         return db
+
+    def _assert_writable(self) -> None:
+        if self._read_only:
+            raise RegistryError("Le registre est ouvert en lecture seule.")
 
     def _stage_file(self, path: Path) -> tuple[Path, str]:
         if not path.is_file():
@@ -220,6 +237,7 @@ class DocumentStore:
         )
 
     def save(self, path: str | Path, metadata: Metadata, *, revise: bool = False) -> dict[str, Any]:
+        self._assert_writable()
         metadata = metadata.validated()
         staged, digest = self._stage_file(Path(path))
         object_path = self.objects / digest

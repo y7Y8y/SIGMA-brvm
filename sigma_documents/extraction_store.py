@@ -60,6 +60,7 @@ _SELECT = """SELECT e.id, e.payload, e.sha256 AS extraction_sha256, e.saved_at,
 def save_extraction(store: DocumentStore, source: str, document_id: str,
                     version: int | None = None) -> dict[str, Any]:
     """Run extraction and atomically append one immutable-by-interface record."""
+    store._assert_writable()
     result = extract_pdf_text(store, source, document_id, version)
     document = result["document"]
     payload = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))

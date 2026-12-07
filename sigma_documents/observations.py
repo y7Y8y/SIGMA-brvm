@@ -145,6 +145,7 @@ def save_observation(store: DocumentStore, extraction_id: str, page: int, quote:
                      label: str, raw_value: str, *, unit_text: str | None = None,
                      period_text: str | None = None, scope_text: str | None = None) -> dict[str, Any]:
     """Record an exact textual candidate once; never validate it as financial data."""
+    store._assert_writable()
     extraction_id = _required(extraction_id, "L'identifiant de l'extraction")
     with closing(store._connect()) as db:
         db.execute("BEGIN IMMEDIATE")

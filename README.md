@@ -177,6 +177,40 @@ n'est inventé. Il faut vérifier le document, le format, l'unité, le périmèt
 période avant toute utilisation financière. Il n'existe pas encore de validation D1
 complète ni de calcul de ratios.
 
+## Diagnostic technique préliminaire
+
+Pour une normalisation déjà enregistrée :
+
+```sh
+python -m sigma_documents quality-check --normalization-id IDENTIFIANT_NORMALISATION
+```
+
+Ce rapport vérifie notamment les liens entre normalisation, observation, extraction
+et document ; l'empreinte actuelle de l'original ; les métadonnées, dates et contextes
+renseignés ; les versions plus récentes et les autres interprétations enregistrées.
+Il indique séparément ce qui est `conforme` à un contrôle technique, `renseigne`,
+`non_renseigne`, `a_examiner`, `echec` ou `non_evalue`. Une information optionnelle
+non renseignée n'est pas automatiquement une erreur ou une faiblesse économique.
+
+**Ce n'est ni le moteur D1 complet, ni une validation financière, ni un score, ni
+une recommandation.** Un contrôle technique `conforme` ne prouve pas l'authenticité
+de la source, l'exactitude du PDF, l'association entre le libellé et le chiffre,
+l'unité, la période ou la pertinence de la méthode. La qualification globale reste
+`non_evaluee`. La fraîcheur, la qualité comptable et la revue humaine ne sont pas
+évaluées ; aucun seuil ou score non calibré n'est appliqué.
+
+Le rapport décrit l'état observé au moment des contrôles, sans lecture atomique de
+tous les éléments. Il n'est pas conservé dans le registre ou ses sauvegardes et ne
+permet pas de reconstruire un état passé. Si vous redirigez la sortie JSON, protégez
+et sauvegardez le fichier séparément. Le code de sortie `0` signifie seulement que
+le rapport a été produit : il peut contenir des contrôles en `echec`. Une chaîne
+illisible ou incohérente interrompt la commande au lieu de produire un rapport positif.
+
+La commande ouvre le registre en lecture seule et ne modifie pas les données ;
+SQLite peut créer des fichiers techniques de journalisation selon sa configuration.
+Elle refuse un ancien schéma plutôt que de le migrer : sauvegarder d'abord le registre,
+puis utiliser une commande normale de la version actuelle pour déclencher la migration.
+
 ## Sauvegarde et restauration locales
 
 Les sauvegardes contiennent les documents, leurs métadonnées, les extractions,
