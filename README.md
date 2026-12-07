@@ -92,10 +92,10 @@ la base locale et incluses dans les sauvegardes du registre. Les fichiers créé
 manuellement par redirection restent sous votre responsabilité et ne sont pas
 sauvegardés par SIGMA ; la redirection peut écraser un fichier existant.
 
-Le registre passe automatiquement des schémas 1 à 5 au schéma 6 à sa prochaine
+Le registre passe automatiquement des schémas 1 à 6 au schéma 7 à sa prochaine
 ouverture. La migration est transactionnelle et conserve les documents et extractions
 existants ; faites une sauvegarde avant toute mise à jour. Les sauvegardes des
-schémas 1 à 5 restent vérifiables et restaurables par cette version ; une ancienne
+schémas 1 à 6 restent vérifiables et restaurables par cette version ; une ancienne
 version du logiciel ne sait pas nécessairement utiliser un registre migré. L'historique
 est préservé par les commandes du prototype, mais n'est pas protégé contre une
 modification directe de la base par un autre programme.
@@ -209,8 +209,46 @@ quand SIGMA a enregistré cette version.
 Une correction nécessite la commande `issuer-revise` avec toutes les mêmes options ;
 elle ajoute une version sans effacer l'ancienne. Une répétition identique ne crée
 pas de nouvelle version. Les versions et leurs références sont incluses dans les
-sauvegardes. Le registre ne gère pas encore les titres, les ISIN, les symboles, les
-radiations, ni le rattachement d'une observation financière à un émetteur.
+sauvegardes. Le registre ne gère pas encore les titres, les ISIN, les symboles ou
+les radiations.
+
+## Rattachement manuel d'observations
+
+Après avoir créé l'émetteur candidat et l'observation, choisir **explicitement** la
+version de l'émetteur et l'identifiant d'observation :
+
+```sh
+python -m sigma_documents issuer-link-add --key alpha-local --issuer-version 1 \
+  --observation-id IDENTIFIANT_OBSERVATION
+python -m sigma_documents list-issuer-links --key alpha-local
+python -m sigma_documents list-issuer-links --key alpha-local --issuer-version 1
+python -m sigma_documents show-issuer-link --id IDENTIFIANT_LIEN
+```
+
+Ce rattachement est une déclaration humaine, toujours `a_verifier`, et non une
+validation. Le prototype exige que l'identité candidate et l'observation proviennent
+de la **même version du même document** (source, identifiant, numéro de version et
+empreinte de l'original), même si leurs extractions sont différentes. Cette règle
+conservatrice empêche pour l'instant de relier une identité et une observation venant
+de documents ou versions distincts, même si elles concernent la même entreprise.
+
+Le lien enregistre les identifiants et empreintes de la version d'émetteur et de
+l'observation, la référence et l'empreinte de l'original, la date UTC et sa méthode.
+Les pages et citations restent consultables par `issuer-history` et
+`show-observation` ; celles-ci et leurs extractions sont vérifiées par la chaîne de
+provenance. L'original doit être présent et intact au moment de l'ajout. Une
+répétition de la même association est sans effet ; les liens existants ne changent
+pas lorsqu'une nouvelle version d'émetteur est créée. Plusieurs émetteurs candidats
+peuvent être associés à une observation : le système ne choisit pas le bon.
+
+La présence dans le même document **ne prouve pas** que la valeur concerne cet
+émetteur (filiales, comparaisons ou tableaux peuvent prêter à confusion), ni que sa
+période ou son périmètre conviennent. Aucun contrôle financier ni validation humaine
+n'est enregistré. Il n'existe pas encore de commande pour invalider, corriger ou
+supprimer un lien erroné : ne pas l'utiliser comme vérité, et conserver la réserve
+pour une revue future. L'absence de lien ne signifie ni valeur nulle ni absence de
+données. Les empreintes détectent certaines corruptions, pas une falsification
+coordonnée ; le registre reste destiné à un environnement local de confiance.
 
 ## Diagnostic technique préliminaire
 
@@ -264,8 +302,8 @@ le rapport a été produit ou enregistré : il peut contenir des contrôles en `
 Une chaîne illisible ou incohérente interrompt la commande. Si vous redirigez du
 JSON vers un fichier, protégez et sauvegardez ce fichier séparément.
 
-`quality-check`, `list-quality`, `show-quality`, `list-issuers` et `issuer-history`
-ouvrent le registre en lecture seule ;
+`quality-check`, `list-quality`, `show-quality`, `list-issuers`, `issuer-history`,
+`list-issuer-links` et `show-issuer-link` ouvrent le registre en lecture seule ;
 SQLite peut créer des fichiers techniques de journalisation selon sa configuration.
 Ils refusent un ancien schéma plutôt que de le migrer : sauvegarder d'abord le registre,
 puis utiliser une commande normale de la version actuelle pour déclencher la migration.
@@ -273,8 +311,8 @@ puis utiliser une commande normale de la version actuelle pour déclencher la mi
 ## Sauvegarde et restauration locales
 
 Les sauvegardes contiennent les documents, leurs métadonnées, les extractions,
-les observations, les normalisations, les diagnostics et les émetteurs candidats
-avec leurs versions : les conserver
+les observations, les normalisations, les diagnostics, les émetteurs candidats
+avec leurs versions et les liens manuels : les conserver
 à un emplacement protégé, **hors du dépôt Git**, idéalement sur un support distinct.
 Elles ne sont ni chiffrées ni automatiques. Le répertoire parent doit exister et
 chaque destination doit être un nouveau répertoire, jamais un registre existant.
@@ -297,8 +335,8 @@ SHA-256 permettent de détecter des corruptions ; ils ne prouvent pas l'authenti
 si quelqu'un peut modifier à la fois les fichiers et le manifeste.
 
 `verify-backup` contrôle le manifeste, la base, les extractions, les observations,
-les normalisations, les diagnostics, les versions d'émetteurs et leurs ancrages,
-ainsi que les originaux, sans restaurer ni réexécuter les diagnostics historiques.
+les normalisations, les diagnostics, les versions d'émetteurs, leurs liens et leurs
+ancrages, ainsi que les originaux, sans restaurer ni réexécuter les diagnostics historiques.
 `restore` vérifie la sauvegarde, la copie, revérifie la copie et la publie dans un
 nouveau répertoire. Les erreurs ordinaires ne doivent pas laisser de destination
 partielle ; un arrêt brutal peut laisser un répertoire temporaire ou une

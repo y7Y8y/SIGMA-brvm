@@ -18,6 +18,7 @@ from .observations import verify_database_observations
 from .normalization import verify_database_normalizations
 from .quality_history import verify_database_quality_reports
 from .issuers import verify_database_issuers
+from .issuer_observations import verify_database_links
 
 _FORMAT = "sigma-brvm-document-backup"
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -47,7 +48,7 @@ def _database_contents(path: Path) -> list[str]:
         with closing(_read_db(path, immutable=True)) as db:
             db.execute("PRAGMA trusted_schema = OFF")
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (1, 2, 3, 4, 5, 6):
+            if version not in (1, 2, 3, 4, 5, 6, 7):
                 raise RegistryError("Version de registre non prise en charge.")
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise RegistryError("La base de données a échoué au contrôle d'intégrité.")
@@ -64,6 +65,8 @@ def _database_contents(path: Path) -> list[str]:
                 verify_database_quality_reports(db)
             if version >= 6:
                 verify_database_issuers(db)
+            if version >= 7:
+                verify_database_links(db)
     except sqlite3.Error as exc:
         raise RegistryError(f"Base de données invalide : {exc}") from exc
     if any(not isinstance(value, str) or not _DIGEST.fullmatch(value) for value in hashes):

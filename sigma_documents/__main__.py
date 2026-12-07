@@ -15,6 +15,7 @@ from .normalization import get_normalization, list_normalizations, save_normaliz
 from .quality import quality_report
 from .quality_history import get_quality_report, list_quality_reports, save_quality_report
 from .issuers import issuer_history, list_issuers, save_issuer
+from .issuer_observations import get_link, list_links, save_link
 from .store import DocumentStore, Metadata, RegistryError
 
 
@@ -93,6 +94,15 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("list-issuers", help="Lister les émetteurs candidats")
     issuer_show = commands.add_parser("issuer-history", help="Consulter l'historique d'un émetteur")
     issuer_show.add_argument("--key", required=True)
+    link = commands.add_parser("issuer-link-add", help="Rattacher manuellement une observation à un émetteur candidat")
+    link.add_argument("--key", required=True, help="Clé locale de l'émetteur")
+    link.add_argument("--issuer-version", type=int, required=True, help="Version exacte de l'émetteur")
+    link.add_argument("--observation-id", required=True)
+    links = commands.add_parser("list-issuer-links", help="Lister les rattachements d'un émetteur")
+    links.add_argument("--key", required=True)
+    links.add_argument("--issuer-version", type=int, help="Filtrer par version exacte")
+    link_show = commands.add_parser("show-issuer-link", help="Consulter un rattachement")
+    link_show.add_argument("--id", required=True)
     backup = commands.add_parser("backup", help="Sauvegarder le registre local")
     backup.add_argument("destination", type=Path, help="Nouveau répertoire de sauvegarde")
     verify = commands.add_parser("verify-backup", help="Vérifier une sauvegarde")
@@ -120,11 +130,13 @@ def main(argv: list[str] | None = None) -> int:
                               "observe-add", "list-observations", "show-observation",
                               "normalize-add", "list-normalizations", "show-normalization", "quality-check",
                               "quality-save", "list-quality", "show-quality",
-                              "issuer-add", "issuer-revise", "list-issuers", "issuer-history"):
+                              "issuer-add", "issuer-revise", "list-issuers", "issuer-history",
+                              "issuer-link-add", "list-issuer-links", "show-issuer-link"):
             if not (args.storage / "registry.sqlite3").is_file():
                 raise RegistryError("Registre introuvable.")
             store = DocumentStore(args.storage, read_only=(args.command in ("quality-check", "list-quality", "show-quality",
-                                                                            "list-issuers", "issuer-history")))
+                                                                            "list-issuers", "issuer-history",
+                                                                            "list-issuer-links", "show-issuer-link")))
             if args.command == "extract-text":
                 result = extract_pdf_text(store, args.source, args.document_id, args.version)
             elif args.command == "extract-save":
@@ -161,8 +173,14 @@ def main(argv: list[str] | None = None) -> int:
                                      args.quote, revise=(args.command == "issuer-revise"))
             elif args.command == "list-issuers":
                 result = list_issuers(store)
-            else:
+            elif args.command == "issuer-history":
                 result = issuer_history(store, args.key)
+            elif args.command == "issuer-link-add":
+                result = save_link(store, args.key, args.issuer_version, args.observation_id)
+            elif args.command == "list-issuer-links":
+                result = list_links(store, args.key, args.issuer_version)
+            else:
+                result = get_link(store, args.id)
         else:
             result = DocumentStore(args.storage).history(args.source, args.document_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -190,6 +190,7 @@ def test_v2_backup_restores_and_migrates_without_losing_extractions(registry, tm
     store, extraction = registry
     original = get_extraction(store, extraction["id"])
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")
         db.execute("DROP TABLE quality_reports")
@@ -204,7 +205,7 @@ def test_v2_backup_restores_and_migrates_without_losing_extractions(registry, tm
         assert db.execute("PRAGMA user_version").fetchone()[0] == 2
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 7
     assert get_extraction(upgraded, extraction["id"]) == original
     assert list_observations(upgraded, extraction["id"]) == []
     assert save_example(upgraded, extraction["id"])["created"]
@@ -214,6 +215,7 @@ def test_v2_backup_restores_and_migrates_without_losing_extractions(registry, tm
 def test_failed_v2_migration_is_atomic(registry, monkeypatch):
     store, extraction = registry
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")
         db.execute("DROP TABLE quality_reports")

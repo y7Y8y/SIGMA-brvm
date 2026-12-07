@@ -114,9 +114,9 @@ def _assert_original_available(store: DocumentStore, extraction: dict[str, Any])
         raise RegistryError("Empreinte de l'original invalide dans le registre.")
     path = store.objects / digest
     if path.is_symlink() or not path.is_file():
-        raise RegistryError("Original archivé absent ou non régulier ; émetteur non enregistré.")
+        raise RegistryError("Original archivé absent ou non régulier ; opération interrompue.")
     if store._hash_file(path) != extraction["original_sha256"]:
-        raise RegistryError("Empreinte de l'original incorrecte ; émetteur non enregistré.")
+        raise RegistryError("Empreinte de l'original incorrecte ; opération interrompue.")
 
 
 def _history_records(db: sqlite3.Connection, issuer_id: str) -> list[dict[str, Any]]:

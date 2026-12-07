@@ -294,6 +294,7 @@ def test_v5_backup_restores_and_migrates_with_existing_quality_report(registry, 
     normalized = save_normalization(store, observation["id"], "aucun", "aucun")["record"]
     report = save_quality_report(store, normalized["id"])
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")
         db.execute("PRAGMA user_version=5")
@@ -304,7 +305,7 @@ def test_v5_backup_restores_and_migrates_with_existing_quality_report(registry, 
         DocumentStore(tmp_path / "restored", read_only=True)
     upgraded = DocumentStore(tmp_path / "restored")
     with sqlite3.connect(upgraded.db_path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 7
     assert get_quality_report(upgraded, report["id"]) == report
     assert list_issuers(upgraded) == []
     assert create_issuer(upgraded, extraction)["created"]
@@ -314,6 +315,7 @@ def test_v5_backup_restores_and_migrates_with_existing_quality_report(registry, 
 def test_failed_v5_migration_rolls_back_all_issuer_tables(registry, monkeypatch):
     store, _, _, extraction = registry
     with sqlite3.connect(store.db_path) as db:
+        db.execute("DROP TABLE issuer_observation_links")
         db.execute("DROP TABLE issuer_versions")
         db.execute("DROP TABLE issuers")
         db.execute("PRAGMA user_version=5")
