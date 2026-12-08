@@ -22,6 +22,10 @@ Une [première lecture manuelle BIIC et SICABLE](docs/recherche/premiere-lecture
 présente des comptes réels et leurs limites ; elle ne constitue pas une validation financière.
 Un [complément multi-sources](docs/recherche/complement-multisources-biic-sicable.md)
 présente notamment les publications directes de BIIC et un rapport SICABLE sur un site tiers.
+Un [premier jeu réel structuré](docs/recherche/jeu-manuel-et-fiches-2026-12.md)
+génère deux fiches exploratoires : [BIIC](docs/recherche/fiche-exploratoire-biic.md)
+et [SICABLE](docs/recherche/fiche-exploratoire-sicable.md). Relevés manuels,
+PDF non archivés, aucune validation financière ni recommandation.
 Le [suivi des publications](docs/recherche/suivi-autonome-2026-12.md) couvre aussi
 les neuf mois 2026 et un exemple concret de confusion entre émetteurs.
 Une [revue ciblée des liens](docs/recherche/revue-liens-document-2026-12.md)
