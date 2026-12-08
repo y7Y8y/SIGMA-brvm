@@ -16,8 +16,10 @@ situation actuelle et ne suffisent pas à conclure sur le prix ou l'opportunité
 - **BIIC Bénin** — [rapport annuel et états IFRS 2025](https://www.brvm.org/sites/default/files/20260619_-_rapport_dactivites_annuel_et_etats_financiers_ifrs_-_exercice_2025_-_biic.pdf),
   rubrique « Annexes – Compte de résultat » et annexes de situation financière.
   Montants en **millions de FCFA**. Le document présente les comparatifs 2024 comme
-  retraités en IFRS ; le titre annonce une certification, dont l'opinion et le
-  périmètre n'ont pas été vérifiés ici. [Page de publication BRVM](https://www.brvm.org/fr/biic-bn-rapport-dactivites-annuel-et-etats-financiers-ifrs-exercice-2025).
+  retraités en IFRS ; la lecture ultérieure du rapport des commissaires sur les états
+  IFRS 2025 est détaillée dans le [suivi autonome](suivi-autonome-2026-12.md).
+  Le rapprochement exact avec le rapport d'activités reste à contrôler sur les
+  originaux. [Page de publication BRVM](https://www.brvm.org/fr/biic-bn-rapport-dactivites-annuel-et-etats-financiers-ifrs-exercice-2025).
 - **SICABLE** — [états IFRS 2025](https://www.brvm.org/sites/default/files/20260311_-_etats_financiers_ifrs_-_exercice_2025_-_sicable_ci.pdf),
   rubrique « Compte de résultats » et tableau des flux ; montants en **milliers de
   FCFA**. Le document présente des résultats provisoires, non approuvés par l'AGO et
