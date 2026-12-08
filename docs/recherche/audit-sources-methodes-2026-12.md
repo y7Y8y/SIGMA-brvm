@@ -44,6 +44,45 @@ comme interchangeables ; déterminer les conditions propres à chaque source et 
 (personnel, automatisé, stockage, affichage, redistribution). Sans clarification,
 ne pas lancer de scraping massif ni publier des copies dans le dépôt public.
 
+## 2 bis. Élargissement aux sources directes des émetteurs
+
+La BRVM n'est **ni la seule source ni un passage obligé** pour les rapports. La
+recherche doit partir aussi des sites des émetteurs, rubriques investisseurs et
+rapports, des groupes et filiales, des autorités, des SGI et d'autres archives ;
+choisir selon la donnée, sa provenance et ses conditions d'utilisation. Ne pas
+restreindre la recherche à un échantillon ou à une liste de domaines préétablie.
+La publication d'un groupe n'est toutefois pas interchangeable avec les comptes
+d'une filiale cotée : identifier entité et périmètre pour chaque document.
+
+Premiers repérages supplémentaires, **aucune ingestion automatique** :
+
+- **Sonatel (télécoms)** : sur son propre site, la [lettre du président du rapport
+  annuel 2024](https://sonatel.sn/rapport-annuel/lettre-du-president/) contient un
+  lien vers le PDF ; le téléchargement du PDF a renvoyé HTTP 500 lors de cet essai,
+  donc son contenu et son caractère complet ne sont pas confirmés. Le site présente
+  aussi un [communiqué de résultats consolidés 2024](https://sonatel.sn/resultats-consolides-du-groupe-sonatel-senegal-mali-guinee-guinee-bissau-sierra-leone-au-31-decembre-2024/)
+  consultable en HTML, avec des données d'activité et des tableaux. C'est un communiqué
+  de l'émetteur, pas un substitut automatique aux états et notes audités. Périmètre :
+  groupe consolidé tel qu'indiqué sur la page.
+- **Coris Bank International SA (banque)** : sa [fiche BRVM](https://www.brvm.org/fr/emetteurs/societes-cotees/coris-bank-international)
+  indique le site de la banque au Burkina Faso. Un moteur de recherche indexe une
+  [rubrique de rapports](https://burkina.coris.bank/rapports-dactivites/) et un
+  rapport 2024 sur ce domaine ; les deux accès ont échoué avec notre lecteur web.
+  La liste des années et le contenu ne sont donc **pas vérifiés directement**.
+  Distinguer Coris Bank International SA des entités d'autres pays du groupe.
+- **BIIC et SICABLE** : la recherche initiale n'a pas identifié de document direct
+  équivalent accessible, ce qui ne démontre pas son inexistence. Poursuivre la
+  recherche sur leurs sites et dans d'autres archives sans remplacer les sociétés
+  pilotes déjà choisies ni utiliser les données d'un groupe comme si elles étaient
+  celles de la société cotée.
+
+Pour chaque candidat : distinguer repéré par un moteur, page ouverte, document
+ouvert, données extraites et données contrôlées. Conserver adresse, auteur,
+publication, exercice, type, référentiel, périmètre et, lorsque le document est
+acquis, empreinte et page. Comparer versions et dates sans effacer les divergences.
+Une copie du même document sur deux sites n'est pas une validation indépendante.
+Cet élargissement est un plan de collecte, pas encore un connecteur multi-source.
+
 ## 3. Échantillon proposé, non analysé
 
 - **Banque candidate : BIIC Bénin.** La BRVM liste un [rapport d'activité annuel
