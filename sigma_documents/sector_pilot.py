@@ -121,7 +121,7 @@ def calculate_experiment(store: DocumentStore, method: str, profile: str,
             "numerator": top,
             "denominator": bottom,
             "limitations": ["Profil, concepts, devise, échelle, normes et périmètre non validés.",
-                            "La concordance textuelle du contexte ne prouve pas la comparabilité.",
+                            "La concordance textuelle du contexte ne prouve pas la comparabilité : une valeur peut être attribuée à la mauvaise colonne ou année.",
                             "Aucune validation comptable, qualification D1, analyse D2 ou décision financière."],
         }
 

@@ -14,6 +14,8 @@ il ne constitue pas encore une collecte ni une validation financière.
 Le [pilote sectoriel expérimental](docs/recherche/pilote-sectoriel-experimental.md)
 teste deux opérations distinctes sur données synthétiques ; il ne doit pas être
 utilisé pour investir et n'établit pas la justesse économique des entrées.
+La [préparation aux données réelles](docs/recherche/preparation-donnees-reelles-2026-12.md)
+précise les sources, risques, demandes de droits et contrôles à réaliser.
 
 ## Prérequis et tests
 

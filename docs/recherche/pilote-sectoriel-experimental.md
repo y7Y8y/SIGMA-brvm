@@ -62,6 +62,10 @@ Le prototype n'enregistre aucun rapport ni validation et n'empêche pas une entr
 mal attribuée ou frauduleuse. L'historique des rapports et l'admissibilité restent à
 concevoir. Aucun résultat ne doit être utilisé pour une décision d'investissement.
 
+Un [test sur tableau synthétique](preparation-donnees-reelles-2026-12.md#limite-démontrée-par-un-test-synthétique)
+montre qu’une valeur de la mauvaise année peut passer malgré une période textuelle
+identique. Le prototype ne détecte pas cette erreur de colonne.
+
 ## Tester localement avec un registre synthétique uniquement
 
 Après création de deux liens et normalisations du registre synthétique, passer leurs

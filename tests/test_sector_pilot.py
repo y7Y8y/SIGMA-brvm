@@ -228,3 +228,42 @@ def test_extreme_fraction_uses_no_float():
     value = Fraction(10**255 - 1, 10**253)
     assert _percent_2dp(value).endswith(".00")
     assert _percent_2dp(Fraction(1, 100000000000000000000000)) == "0.00"
+
+
+def test_synthetic_wrong_column_remains_unverified_even_if_context_matches(tmp_path):
+    # Deliberately attribute a 2024 number to 2025. The same header appears in
+    # both quotes, but string equality is not proof of the value's column.
+    lines = ["ALPHA banque FCFA individuel 2025 2024",
+             "Charges 2025 : 100 FCFA ; 2024 : 80 FCFA",
+             "PNB 2025 : 800 FCFA ; 2024 : 400 FCFA"]
+    pdf_path = tmp_path / "colonnes-fictives.pdf"
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        for row, line in enumerate(lines):
+            page.insert_text((40, 50 + row * 25), line)
+        pdf.save(pdf_path)
+    store = DocumentStore(tmp_path / "registry")
+    store.save(pdf_path, Metadata("synthetique", "table", "Tableau fictif", "2026-01-01"))
+    ext = save_extraction(store, "synthetique", "table")
+    save_issuer(store, "alpha", "ALPHA", ext["id"], 1, lines[0])
+    quote = "\n".join(lines)
+    pnb = save_observation(store, ext["id"], 1, quote, "PNB", "800", unit_text="FCFA",
+                           period_text="2025", scope_text="individuel")["record"]
+    pnb_link = save_link(store, "alpha", 1, pnb["id"])["record"]
+    pnb_norm = save_normalization(store, pnb["id"], "aucun", "aucun")["record"]
+    # Select 2024 PNB instead and 2025 charges: they are textually unique.
+    wrong = save_observation(store, ext["id"], 1, quote, "PNB", "400", unit_text="FCFA",
+                             period_text="2025", scope_text="individuel")["record"]
+    wrong_link = save_link(store, "alpha", 1, wrong["id"])["record"]
+    wrong_norm = save_normalization(store, wrong["id"], "aucun", "aucun")["record"]
+    charges = save_observation(store, ext["id"], 1, quote, "Charges", "100", unit_text="FCFA",
+                               period_text="2025", scope_text="individuel")["record"]
+    charges_link = save_link(store, "alpha", 1, charges["id"])["record"]
+    charges_norm = save_normalization(store, charges["id"], "aucun", "aucun")["record"]
+    correct = calc(store, BANK, "banque", (charges_link, charges_norm), (pnb_link, pnb_norm))
+    wrong_result = calc(store, BANK, "banque", (charges_link, charges_norm), (wrong_link, wrong_norm))
+    assert correct["percentage_text"] == "12.50"
+    assert wrong_result["percentage_text"] == "25.00"
+    assert wrong_result["qualification"] == "non_evaluee"
+    assert wrong_result["usage"] == "experimental_ne_pas_utiliser_pour_investir"
+    assert any("concordance textuelle" in text for text in wrong_result["limitations"])
