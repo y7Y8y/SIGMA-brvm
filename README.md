@@ -52,6 +52,45 @@ Git soi-même. Ne jamais utiliser ce prototype avec des documents sensibles sans
 évaluer les permissions, le chiffrement et les sauvegardes. Ne pas mettre en ligne
 le répertoire de données. Vérifier les droits d'utilisation des documents.
 
+
+## Tableau de bord local en lecture seule
+
+Une interface web simple permet de parcourir les émetteurs candidats, leurs liens,
+les citations, les versions documentaires et les normalisations enregistrées :
+
+```sh
+# Démonstration entièrement fictive, sans registre ni fichiers créés :
+python -m sigma_documents.dashboard --demo
+# Ouvrir http://127.0.0.1:8765 dans le navigateur de cette même machine.
+
+# Pour lire un registre existant à jour (chemin à adapter) :
+python -m sigma_documents.dashboard --storage .sigma-data
+```
+
+Arrêter avec `Ctrl+C`. Le port peut être changé avec `--port`. Le mode registre ne
+crée pas de registre et ne migre pas les anciens schémas : sauvegarder d'abord, puis
+migrer avec une commande normale si nécessaire. Il ouvre la base en lecture seule ;
+SQLite peut créer des fichiers techniques de journalisation. L'interface ne permet
+pas d'ajouter, modifier, invalider ou supprimer des données ; ces opérations restent
+dans la CLI. Elle ne dépend pas de PyMuPDF pour consulter des données déjà extraites.
+
+Les liens invalidés restent visibles et signalés ; les compteurs comptent des liens,
+non des valeurs distinctes. Les normalisations sont toutes affichées sans en choisir
+une, et une absence n'est pas un zéro. La dernière version enregistrée d'identité
+n'est pas nécessairement son état réel actuel. Les citations et champs affichés sont
+des candidats, pas des données ou conseils financiers validés. La vue sélectionnée
+utilise un instantané SQLite ; la liste latérale est lue séparément et peut différer
+si le registre change simultanément. Les originaux ne sont pas relus et les rapports
+de diagnostic ne sont pas affichés : utiliser les commandes dédiées pour ces contrôles.
+
+**Sécurité : prototype local sans authentification ni chiffrement.** Un registre réel
+n'écoute que sur `127.0.0.1` ; ne pas l'exposer via un proxy ou un tunnel. Les noms
+d'hôte acceptés sont limités pour réduire les risques de rebinding DNS. Seul le mode
+`--demo`, constitué de données fictives en mémoire, autorise `--host 0.0.0.0` pour
+un aperçu réseau ; un nom d'hôte supplémentaire exact peut être autorisé avec
+`--allow-host`. N'utiliser cet aperçu qu'avec des données fictives. Ce prototype
+n'est pas un serveur de production et n'offre pas de contrôle d'accès.
+
 ## Extraction de texte PDF (optionnelle)
 
 Après l'installation de l'option `pdf` (`python -m pip install -e '.[pdf]'`),
@@ -428,5 +467,5 @@ constitue pas une validation complète de reprise après sinistre.
 - Une transaction SQLite empêche la publication d'une version partielle en cas
   d'erreur ordinaire ; une interruption brutale peut laisser un fichier temporaire
   ou un objet non référencé. Aucune restauration après sinistre n'a été validée.
-- Pas d'OCR, d'analyse D1–D5, de données de marché, de portefeuille, d'interface
-  web, d'API, de sauvegarde automatique ou de mise en production.
+- Pas d'OCR, d'analyse D1–D5, de données de marché, de portefeuille, d'API,
+  d'interface web d'écriture, de sauvegarde automatique ou de mise en production.
