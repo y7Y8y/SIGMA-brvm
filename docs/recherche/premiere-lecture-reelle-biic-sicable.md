@@ -68,6 +68,15 @@ positif. Les lignes de variation des stocks et des créances contribuent négati
 au tableau 2025. Cela mérite une analyse du besoin en fonds de roulement, pas une
 conclusion automatique sur la solvabilité ou la valeur de l'action.
 
+**Anomalie de signes à examiner :** dans le texte rendu de ce tableau IFRS 2025,
+le remboursement d'emprunts apparaît entre parenthèses à **15 254 milliers FCFA**,
+mais le flux du financement par capitaux étrangers est présenté positif à **15 254**.
+Le total de financement et la variation de trésorerie suivent ce sous-total positif.
+La convention de signe, la mise en page et les notes doivent être vérifiées : ne pas
+corriger automatiquement, ni considérer ce rapprochement comme une validation.
+Une extraction textuelle tierce du même PDF présente les mêmes signes, ce qui n'est
+pas une confirmation indépendante des comptes.
+
 ## 2. Même société, même année : deux lectures différentes
 
 Les deux documents SICABLE présentent des chiffres d'affaires 2025 très proches
