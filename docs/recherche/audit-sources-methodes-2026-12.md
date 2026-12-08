@@ -70,11 +70,17 @@ Premiers repérages supplémentaires, **aucune ingestion automatique** :
   rapport 2024 sur ce domaine ; les deux accès ont échoué avec notre lecteur web.
   La liste des années et le contenu ne sont donc **pas vérifiés directement**.
   Distinguer Coris Bank International SA des entités d'autres pays du groupe.
-- **BIIC et SICABLE** : la recherche initiale n'a pas identifié de document direct
-  équivalent accessible, ce qui ne démontre pas son inexistence. Poursuivre la
-  recherche sur leurs sites et dans d'autres archives sans remplacer les sociétés
-  pilotes déjà choisies ni utiliser les données d'un groupe comme si elles étaient
-  celles de la société cotée.
+- **BIIC Bénin** : la recherche élargie a identifié et ouvert la [rubrique
+  informations financières de la banque](https://www.biic-bank.com/fr/informations-financieres.html),
+  avec des états 2022–2024 et des rapports IFRS 2025 et S1 2026. Plusieurs PDF ont
+  été consultés par le lecteur web ; aucune ingestion automatique. Voir le
+  [complément multi-sources](complement-multisources-biic-sicable.md).
+- **SICABLE** : le [rapport annuel 2023 diffusé par Sika Finance](https://pro.sikafinance.com/api/infofi/GetRapport?pdfId=4482)
+  et un [article de FGI Bourse](https://www.fgi-bourse.com/en/sicable-ci-annonce-un-resultat-net-de-143-milliards-fcfa-en-2023/)
+  ont été consultés ; ce sont des canaux tiers, pas le site propre de SICABLE. La
+  recherche d'une source financière publiée directement par SICABLE se poursuit ;
+  ne pas utiliser les données d'un groupe comme si elles étaient celles de la
+  société cotée.
 
 Pour chaque candidat : distinguer repéré par un moteur, page ouverte, document
 ouvert, données extraites et données contrôlées. Conserver adresse, auteur,
