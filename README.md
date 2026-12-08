@@ -18,6 +18,8 @@ La [préparation aux données réelles](docs/recherche/preparation-donnees-reell
 précise les sources, risques, demandes de droits et contrôles à réaliser.
 La [recherche historique et l'extraction géométrique](docs/recherche/historique-et-extraction-2026-12.md)
 décrivent les archives repérées et un premier outil pour examiner les colonnes PDF.
+Une [première lecture manuelle BIIC et SICABLE](docs/recherche/premiere-lecture-reelle-biic-sicable.md)
+présente des comptes réels et leurs limites ; elle ne constitue pas une validation financière.
 
 ## Prérequis et tests
 
