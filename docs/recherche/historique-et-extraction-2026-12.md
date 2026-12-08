@@ -71,3 +71,45 @@ exercices, des normes et des révisions ; mesure de couverture et tests sur éch
 réels. Le statut des documents publiés, leur disponibilité ainsi que les conditions
 de stockage et de redistribution restent propres à chaque source ; ne pas présumer
 qu'une publication accessible équivaut à une licence générale d'exploitation.
+
+## Complément : préparation manuelle à la revue des cellules
+
+Le module expérimental `sigma_documents.pdf_cell_review` permet de sélectionner
+**manuellement**, sur une même page d'un original enregistré, les indices de mots
+d'un libellé de ligne, d'un en-tête de colonne et d'une valeur. Il restitue les mots,
+leurs rectangles et leur ordre choisi, ainsi que la version du document et son
+empreinte. Il émet quelques avertissements géométriques simples (ligne sans
+chevauchement vertical, en-tête hors colonne ou pas au-dessus de la valeur, rotation).
+Une disposition légitime peut déclencher un avertissement ; à l'inverse, **une
+mauvaise sélection peut n'en déclencher aucun**. Une table imbriquée, un texte OCR
+incorrect, un titre trompeur ou une autre année à la même position ne sont pas
+résolus. Il faut toujours examiner visuellement l'original, les unités, les notes,
+les périodes et le périmètre. Aucun de ces contrôles ne vaut validation financière.
+
+Exemple à adapter : après avoir enregistré un PDF local et obtenu ses indices avec
+`pdf_layout`, un opérateur peut choisir ses propres indices (ici fictifs) :
+
+```sh
+python -m sigma_documents.pdf_layout --storage .sigma-data \
+  --source fictif --document-id table --page 1
+python -m sigma_documents.pdf_cell_review --storage .sigma-data \
+  --source fictif --document-id table --page 1 \
+  --label 3 --header 2 --value 4
+```
+
+Les options `--label`, `--header` et `--value` se répètent pour sélectionner plusieurs
+mots, dans l'ordre souhaité. Un indice ne peut servir à plusieurs rôles. La commande
+vérifie l'empreinte, lit la base en lecture seule, ne corrige pas les données et ne
+persiste ni la sélection ni les alertes. Elle ne rattache pas non plus la géométrie
+au moteur de ratios : **le risque de mauvaise colonne du pilote sectoriel demeure**.
+Les sorties peuvent contenir des extraits des documents et doivent rester protégées.
+
+Tests uniquement sur PDF synthétiques : deux colonnes dans un ordre d'extraction
+inversé, erreurs de ligne et colonne, alignement trompeur, rotation, sélection et
+intégrité. Aucun taux de réussite sur documents réels n'a été mesuré. Le 7 décembre
+2026, la tentative de téléchargement direct du PDF BIIC depuis cet environnement
+avec `curl` a échoué ; la consultation web de son texte ne fournit pas le fichier
+original au registre. Il est donc incorrect d'affirmer que les PDF réels ont été
+importés ou examinés par ce module. Pour les essais réels, enregistrer les originaux
+localement, puis mesurer les divergences par rapport à une référence visuellement
+contrôlée sur plusieurs formats et périodes ; documenter les cas non traités.

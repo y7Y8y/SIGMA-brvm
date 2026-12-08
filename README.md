@@ -22,6 +22,8 @@ Une [première lecture manuelle BIIC et SICABLE](docs/recherche/premiere-lecture
 présente des comptes réels et leurs limites ; elle ne constitue pas une validation financière.
 Un [complément multi-sources](docs/recherche/complement-multisources-biic-sicable.md)
 présente notamment les publications directes de BIIC et un rapport SICABLE sur un site tiers.
+Une [aide expérimentale à la revue manuelle de cellules PDF](docs/recherche/historique-et-extraction-2026-12.md#complément--préparation-manuelle-à-la-revue-des-cellules)
+émet des avertissements géométriques sans valider les données financières.
 
 ## Prérequis et tests
 
