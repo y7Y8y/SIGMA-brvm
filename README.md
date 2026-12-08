@@ -16,6 +16,8 @@ teste deux opérations distinctes sur données synthétiques ; il ne doit pas ê
 utilisé pour investir et n'établit pas la justesse économique des entrées.
 La [préparation aux données réelles](docs/recherche/preparation-donnees-reelles-2026-12.md)
 précise les sources, risques, demandes de droits et contrôles à réaliser.
+La [recherche historique et l'extraction géométrique](docs/recherche/historique-et-extraction-2026-12.md)
+décrivent les archives repérées et un premier outil pour examiner les colonnes PDF.
 
 ## Prérequis et tests
 
