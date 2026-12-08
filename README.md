@@ -11,6 +11,9 @@ preuve que les fonctions décrites sont implémentées ou validées.
 L'[audit initial des sources et méthodes](docs/recherche/audit-sources-methodes-2026-12.md)
 précise les pistes réelles, les droits à clarifier et les étapes sectorielles :
 il ne constitue pas encore une collecte ni une validation financière.
+Le [pilote sectoriel expérimental](docs/recherche/pilote-sectoriel-experimental.md)
+teste deux opérations distinctes sur données synthétiques ; il ne doit pas être
+utilisé pour investir et n'établit pas la justesse économique des entrées.
 
 ## Prérequis et tests
 
