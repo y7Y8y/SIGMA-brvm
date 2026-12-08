@@ -53,6 +53,27 @@ Git soi-même. Ne jamais utiliser ce prototype avec des documents sensibles sans
 le répertoire de données. Vérifier les droits d'utilisation des documents.
 
 
+
+## Maquette interactive mobile
+
+Une proposition distincte permet d'examiner l'interface mobile inspirée du CDC
+et des références de design :
+
+```sh
+python -m sigma_documents.mobile_prototype
+# Ouvrir http://127.0.0.1:8766 sur la même machine.
+```
+
+Les onglets Accueil, Décisions, Portefeuille et Marché sont navigables. **C'est
+une maquette sans données** : elle ne lit ni ne modifie le registre, et les fonctions
+financières sont à venir. Une démonstration peut être exposée temporairement avec
+`--host 0.0.0.0 --allow-host NOM_D_HOTE_EXACT` ; elle ne contient pas de données
+utilisateur. Le design, ses licences et les tests encore nécessaires sont décrits
+dans [docs/design/maquette-mobile.md](docs/design/maquette-mobile.md).
+
+Le tableau de bord documentaire historique ci-dessous reste une interface
+séparée de cette maquette ; aucun branchement entre les deux n'est implicite.
+
 ## Tableau de bord local en lecture seule
 
 Une interface web simple permet de parcourir les émetteurs candidats, leurs liens,

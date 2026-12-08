@@ -18,3 +18,6 @@ include = ["sigma_documents*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+sigma_documents = ["mobile_assets/*.css", "mobile_assets/*.woff2", "mobile_assets/*.txt"]
