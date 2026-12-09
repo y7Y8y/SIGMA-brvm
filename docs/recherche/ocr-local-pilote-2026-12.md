@@ -45,3 +45,5 @@ Le PNG doit être un **nouveau fichier hors du répertoire du registre** ; l'out
 ## Limites et suite
 
 Le [PDF BOA Bénin 2025](https://www.brvm.org/sites/default/files/20260415_-_etats_financiers_-_exercice_2025_-_boa_bn.pdf) a été lu sous forme de rendu texte web, mais n'est pas disponible comme original archivé dans cet environnement ; l'OCR ne lui a donc pas été appliqué. Continuer à chercher un accès et les droits appropriés, puis comparer page par page l'image originale, l'OCR et les valeurs relevées dans le [pilote BOA](pilote-sonatel-boa-extraction-2026-12.md). Mesurer en particulier les erreurs de colonne, de chiffres, de signes, d'unités et d'identité. Un simple rapprochement arithmétique ne suffit pas à valider une cellule ou un état.
+
+**Suite :** un premier essai sur un vrai PDF BOA Bénin **2021**, sans texte extractible et provenant d'un miroir tiers, est documenté dans [l'essai OCR 2021](ocr-boa-2021-premier-essai-2026-12.md). Il ne remplace pas le contrôle du PDF BOA Bénin 2025 évoqué ci-dessus.
