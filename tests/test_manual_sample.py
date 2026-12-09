@@ -132,3 +132,31 @@ def test_bank_loans_deposits_bad_values_do_not_generate_ratio(data):
     result = build_report(data, "biic-benin")
     assert "Au 2024-12-31 : **non calculable**" in result
     assert "Au 2025-12-31 : **non calculable**" in result
+
+
+def test_expanded_bank_cells_are_candidates_and_separate_flow_from_balances(data):
+    report = build_report(data, 'biic-benin')
+    flow, rest = report.split('### Flux et résultats sur la période', 1)[1].split('### Soldes du bilan à la clôture', 1)
+    balance = rest.split('**Lecture descriptive', 1)[0]
+    assert 'Coût du risque (signe comptable)' in flow
+    assert '−198' in flow and '5\u00a0075' in flow
+    assert 'Provisions au passif' in balance and '2\u00a0360' in balance
+    assert 'Total des capitaux propres' in balance and '135\u00a0118' in balance
+    assert 'Trésorerie et équivalents' in balance
+    assert 'Toutes les valeurs restent candidates, non vérifiées' in report
+    assert 'ne sont pas nécessairement les pertes de crédit attendues' in report
+    assert 'Écart apparent pour 2025' in report
+    assert '11,03 %' in report and 'statut prudentiel restent à vérifier' in report
+
+
+def test_expanded_sicable_financing_exception_does_not_block_other_cells(data):
+    report = build_report(data, 'sicable-ci')
+    flow, rest = report.split('### Flux et résultats sur la période', 1)[1].split('### Soldes du bilan à la clôture', 1)
+    balance = rest.split('**Lecture descriptive', 1)[0]
+    assert 'Décaissements liés aux acquisitions corporelles' in flow and '−156\u00a0847' in flow
+    assert 'Flux de trésorerie des activités d\'investissement' in flow and '−163\u00a0044' in flow
+    assert 'Dettes financières et ressources assimilées' in balance and '417\u00a0601' in balance
+    assert 'Le flux de financement est volontairement omis' in report
+    del data['issuers'][1]['series'][0]['periods'][1]['values']['dette_financiere_assimilee']
+    report = build_report(data, 'sicable-ci')
+    assert 'non disponible' in report and '−156\u00a0847' in report

@@ -16,14 +16,19 @@ _NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z")
 _METRICS = {
     "banque": {"pnb": "Produit net bancaire", "frais_generaux": "Frais généraux (signe comptable)",
                "resultat_net": "Résultat net", "credits_clientele": "Prêts et créances sur la clientèle",
-               "depots_clientele": "Dettes envers la clientèle"},
+               "depots_clientele": "Dettes envers la clientèle", "cout_risque": "Coût du risque (signe comptable)",
+               "provisions_passif": "Provisions au passif", "capitaux_propres": "Total des capitaux propres",
+               "total_actif": "Total actif", "tresorerie_equivalents": "Trésorerie et équivalents de trésorerie"},
     "non_financiere": {"chiffre_affaires": "Chiffre d'affaires", "resultat_net": "Résultat net",
                        "flux_operationnel": "Flux de trésorerie des activités opérationnelles",
                        "stocks_nets": "Stocks nets", "creances_et_emplois": "Créances et emplois assimilés nets",
-                       "tresorerie_actif": "Trésorerie-actif"},
+                       "tresorerie_actif": "Trésorerie-actif", "dette_financiere_assimilee": "Dettes financières et ressources assimilées",
+                       "acquisitions_corporelles": "Décaissements liés aux acquisitions corporelles",
+                       "flux_investissement": "Flux de trésorerie des activités d'investissement"},
 }
 # Stock measures are at a particular closing date, not totals over the period.
-_BALANCE_METRICS = {"credits_clientele", "depots_clientele", "stocks_nets", "creances_et_emplois", "tresorerie_actif"}
+_BALANCE_METRICS = {"credits_clientele", "depots_clientele", "stocks_nets", "creances_et_emplois", "tresorerie_actif",
+                    "provisions_passif", "capitaux_propres", "total_actif", "tresorerie_equivalents", "dette_financiere_assimilee"}
 
 
 class SampleError(ValueError):
@@ -183,7 +188,7 @@ def build_report(data: Any, issuer_id: str) -> str:
     lines = [f"# Fiche exploratoire — {_safe(issuer['name'])}", "",
              "**Ne pas utiliser pour investir.** Relevé manuel depuis le texte rendu par un lecteur web ; "
              "original PDF non archivé, pas de vérification visuelle ni de validation comptable. "
-             "Les données peuvent contenir des erreurs de transcription ou de colonne.", "",
+             "Toutes les valeurs restent candidates, non vérifiées : elles peuvent contenir des erreurs de transcription ou de colonne.", "",
              f"Jeu : `{data['dataset_id']}` · relevé : {data['data_as_of']} · "
              "aucun cours ni analyse de valorisation.", ""]
     for series in issuer["series"]:

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "dataset_id": "echantillon-biic-sicable-v2",
+  "dataset_id": "echantillon-biic-sicable-v3",
   "description": "Relevés manuels exploratoires depuis le texte rendu par un lecteur web, sans PDF original archivé ni vérification visuelle.",
   "data_as_of": "2026-12-07",
   "issuers": [
@@ -12,8 +12,8 @@
         {
           "id": "biic-ifrs-2025-annuel",
           "title": "Rapport IFRS 2025, comparatif 2024 retraité",
-          "source_url": "https://www.biic-bank.com/images/BIIC%20_%20RAPPORT%20ACTVITES%202025%20IFRS.pdf",
-          "source_section": "Annexes — compte de résultat et situation financière",
+          "source_url": "https://www.brvm.org/sites/default/files/20260619_-_rapport_dactivites_annuel_et_etats_financiers_ifrs_-_exercice_2025_-_biic.pdf",
+          "source_section": "Annexes — compte de résultat et situation financière ; rapport — liquidité et capital",
           "source_status": "Le rapport indique des informations certifiées ; l'opinion séparée porte sur les états IFRS annuels dans leur ensemble, pas sur les commentaires.",
           "basis": "IFRS",
           "scope": "BIIC SA ; périmètre à confirmer",
@@ -27,7 +27,12 @@
                 "frais_generaux": "-14470",
                 "resultat_net": "29058",
                 "credits_clientele": "838691",
-                "depots_clientele": "912439"
+                "depots_clientele": "912439",
+                "cout_risque": "-198",
+                "provisions_passif": "3454",
+                "capitaux_propres": "114620",
+                "total_actif": "1516850",
+                "tresorerie_equivalents": "30060"
               }
             },
             {
@@ -38,7 +43,12 @@
                 "frais_generaux": "-16434",
                 "resultat_net": "36237",
                 "credits_clientele": "1151536",
-                "depots_clientele": "1181045"
+                "depots_clientele": "1181045",
+                "cout_risque": "5075",
+                "provisions_passif": "2360",
+                "capitaux_propres": "135118",
+                "total_actif": "1844600",
+                "tresorerie_equivalents": "41067"
               }
             }
           ],
@@ -46,7 +56,10 @@
             "2024 est un comparatif IFRS retraité en 2025 ; il ne représente pas les comptes 2024 initialement publiés.",
             "Le calcul frais généraux/PNB pour 2024 diffère du 31,8 % indiqué dans le texte du rapport ; cause non résolue.",
             "Le coût du risque est positif en 2025 et contribue au résultat : sa nature et sa pérennité doivent être examinées.",
-            "Les crédits nets et dépôts sont des soldes à la clôture ; leur rapport ne mesure pas à lui seul la liquidité réglementaire."
+            "Les crédits nets et dépôts sont des soldes à la clôture ; leur rapport ne mesure pas à lui seul la liquidité réglementaire.",
+            "Les provisions au passif ne sont pas nécessairement les pertes de crédit attendues IFRS 9 ; ne pas les assimiler.",
+            "Le rapport indique pour 2025 une solvabilité totale de 19,64 % et, en liquidité, actifs liquides nets / ressources courtes de 11,03 % contre 12,35 % en 2024. Ce sont des indicateurs déclarés, non reconstitués ; leur définition et leur statut prudentiel restent à vérifier.",
+            "Écart apparent pour 2025 : commentaire marge nette d'intérêts 40,1 Md et commissions nettes 11,3 Md ; compte de résultat rendu par le lecteur 40 814 et 10 587 millions FCFA, respectivement. Vérifier le PDF visuellement et la définition avant d'utiliser ces composantes ; aucune correction automatique."
           ]
         },
         {
@@ -93,7 +106,7 @@
           "id": "sicable-ifrs-2025-annuel",
           "title": "États IFRS 2025, comparatif 2024",
           "source_url": "https://www.brvm.org/sites/default/files/20260311_-_etats_financiers_ifrs_-_exercice_2025_-_sicable_ci.pdf",
-          "source_section": "1 — bilan actif ; 2 — compte de résultats ; 3 — tableau des flux de trésorerie",
+          "source_section": "1 — bilan actif et passif ; 2 — compte de résultats ; 3 — tableau des flux de trésorerie",
           "source_status": "Le document se présente comme provisoire, non approuvé par l'AGO et vérifié par les commissaires aux comptes ; ce statut décrit la publication, non la situation actuelle.",
           "basis": "IFRS",
           "scope": "SICABLE ; périmètre à confirmer",
@@ -108,7 +121,10 @@
                 "stocks_nets": "5406384",
                 "creances_et_emplois": "6885216",
                 "tresorerie_actif": "6864567",
-                "flux_operationnel": "1076338"
+                "flux_operationnel": "1076338",
+                "dette_financiere_assimilee": "427574",
+                "acquisitions_corporelles": "-203616",
+                "flux_investissement": "-196116"
               }
             },
             {
@@ -120,7 +136,10 @@
                 "stocks_nets": "7399907",
                 "creances_et_emplois": "8429035",
                 "tresorerie_actif": "5138760",
-                "flux_operationnel": "-819664"
+                "flux_operationnel": "-819664",
+                "dette_financiere_assimilee": "417601",
+                "acquisitions_corporelles": "-156847",
+                "flux_investissement": "-163044"
               }
             }
           ],
@@ -129,7 +148,9 @@
             "Les résultats SYSCOHADA diffèrent et ne doivent pas être mélangés à cette série IFRS.",
             "Le flux opérationnel 2025 est négatif dans le rapport malgré un bénéfice ; une anomalie de signe du tableau de financement reste à examiner.",
             "Stocks, créances et trésorerie sont des soldes de bilan à la clôture ; le flux opérationnel est cumulé sur l'exercice. Les créances et emplois assimilés ne se limitent pas nécessairement aux créances clients.",
-            "Le flux opérationnel est positif en 2024 et négatif en 2025 ; les variations des stocks et des créances y contribuent dans le tableau, sans établir à elles seules une cause durable."
+            "Le flux opérationnel est positif en 2024 et négatif en 2025 ; les variations des stocks et des créances y contribuent dans le tableau, sans établir à elles seules une cause durable.",
+            "Les dettes financières et ressources assimilées sont un poste de bilan, pas nécessairement la dette financière exhaustive ; comparer à la trésorerie n'établit pas une dette nette.",
+            "Acquisitions corporelles : décaissements signés ; le flux d'investissement comprend d'autres mouvements. Le flux de financement est volontairement omis : l'anomalie de signe affecte son sous-total."
           ]
         },
         {

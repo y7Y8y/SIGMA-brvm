@@ -1,12 +1,12 @@
 # Fiche exploratoire — BIIC Bénin
 
-**Ne pas utiliser pour investir.** Relevé manuel depuis le texte rendu par un lecteur web ; original PDF non archivé, pas de vérification visuelle ni de validation comptable. Les données peuvent contenir des erreurs de transcription ou de colonne.
+**Ne pas utiliser pour investir.** Relevé manuel depuis le texte rendu par un lecteur web ; original PDF non archivé, pas de vérification visuelle ni de validation comptable. Toutes les valeurs restent candidates, non vérifiées : elles peuvent contenir des erreurs de transcription ou de colonne.
 
-Jeu : `echantillon-biic-sicable-v2` · relevé : 2026-12-07 · aucun cours ni analyse de valorisation.
+Jeu : `echantillon-biic-sicable-v3` · relevé : 2026-12-07 · aucun cours ni analyse de valorisation.
 
 ## Rapport IFRS 2025, comparatif 2024 retraité
 
-**Source :** [document](https://www.biic-bank.com/images/BIIC%20_%20RAPPORT%20ACTVITES%202025%20IFRS.pdf) — Annexes — compte de résultat et situation financière.
+**Source :** [document](https://www.brvm.org/sites/default/files/20260619_-_rapport_dactivites_annuel_et_etats_financiers_ifrs_-_exercice_2025_-_biic.pdf) — Annexes — compte de résultat et situation financière ; rapport — liquidité et capital.
 
 **Statut :** Le rapport indique des informations certifiées ; l'opinion séparée porte sur les états IFRS annuels dans leur ensemble, pas sur les commentaires.
 
@@ -19,6 +19,7 @@ Jeu : `echantillon-biic-sicable-v2` · relevé : 2026-12-07 · aucun cours ni an
 | Produit net bancaire | 45 330 | 52 805 | 16,49 % |
 | Frais généraux (signe comptable) | −14 470 | −16 434 | non calculable |
 | Résultat net | 29 058 | 36 237 | 24,71 % |
+| Coût du risque (signe comptable) | −198 | 5 075 | non calculable |
 
 ### Soldes du bilan à la clôture
 
@@ -26,6 +27,10 @@ Jeu : `echantillon-biic-sicable-v2` · relevé : 2026-12-07 · aucun cours ni an
 |---|---:|---:|---:|
 | Prêts et créances sur la clientèle | 838 691 | 1 151 536 | 37,30 % |
 | Dettes envers la clientèle | 912 439 | 1 181 045 | 29,44 % |
+| Provisions au passif | 3 454 | 2 360 | −31,67 % |
+| Total des capitaux propres | 114 620 | 135 118 | 17,88 % |
+| Total actif | 1 516 850 | 1 844 600 | 21,61 % |
+| Trésorerie et équivalents de trésorerie | 30 060 | 41 067 | 36,62 % |
 
 **Lecture descriptive :** Produit net bancaire progresse (16,49 %) ; Résultat net progresse (24,71 %). Ces variations ne suffisent pas à expliquer les causes ou à juger la valeur de l'action.
 
@@ -41,6 +46,9 @@ Jeu : `echantillon-biic-sicable-v2` · relevé : 2026-12-07 · aucun cours ni an
 - Le calcul frais généraux/PNB pour 2024 diffère du 31,8 % indiqué dans le texte du rapport ; cause non résolue.
 - Le coût du risque est positif en 2025 et contribue au résultat : sa nature et sa pérennité doivent être examinées.
 - Les crédits nets et dépôts sont des soldes à la clôture ; leur rapport ne mesure pas à lui seul la liquidité réglementaire.
+- Les provisions au passif ne sont pas nécessairement les pertes de crédit attendues IFRS 9 ; ne pas les assimiler.
+- Le rapport indique pour 2025 une solvabilité totale de 19,64 % et, en liquidité, actifs liquides nets / ressources courtes de 11,03 % contre 12,35 % en 2024. Ce sont des indicateurs déclarés, non reconstitués ; leur définition et leur statut prudentiel restent à vérifier.
+- Écart apparent pour 2025 : commentaire marge nette d'intérêts 40,1 Md et commissions nettes 11,3 Md ; compte de résultat rendu par le lecteur 40 814 et 10 587 millions FCFA, respectivement. Vérifier le PDF visuellement et la définition avant d'utiliser ces composantes ; aucune correction automatique.
 
 ## Rapport d'activité : neuf mois 2026 et 2025
 
