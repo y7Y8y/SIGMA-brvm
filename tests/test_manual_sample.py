@@ -160,3 +160,27 @@ def test_expanded_sicable_financing_exception_does_not_block_other_cells(data):
     del data['issuers'][1]['series'][0]['periods'][1]['values']['dette_financiere_assimilee']
     report = build_report(data, 'sicable-ci')
     assert 'non disponible' in report and '−156\u00a0847' in report
+
+
+def test_transversal_reports_are_reproducible_and_keep_cie_scopes_apart():
+    path = DATA.parent / 'pilote-transversal-servair-cie-total.json'
+    data = json.loads(path.read_text(encoding='utf8'))
+    for issuer in ('servair-abidjan', 'cie-ci', 'totalenergies-ci'):
+        report = build_report(data, issuer)
+        assert (DATA.parent.parent / f'fiche-exploratoire-{issuer}.md').read_text(encoding='utf8') == report
+        assert 'candidates, non vérifiées' in report
+    cie = build_report(data, 'cie-ci')
+    first, second = cie.split('## États consolidés IFRS 2025')
+    assert '302\u00a0320' in first and '2\u00a0018\u00a0446' in first
+    assert '306\u00a0786' in second and '579\u00a0552' in second
+    assert 'Résultat net | 10\u00a0555 | non disponible | non calculable' in second
+    assert '13 121' in second and '13 109' in second
+    assert '157\u00a0261' not in cie and '1\u00a0469\u00a0825' not in cie
+
+
+def test_partial_row_does_not_block_other_data_in_transversal_dataset():
+    data = json.loads((DATA.parent / 'pilote-transversal-servair-cie-total.json').read_text(encoding='utf8'))
+    del data['issuers'][0]['series'][0]['periods'][1]['values']['creances_clients']
+    text = build_report(data, 'servair-abidjan')
+    assert 'Créances clients | 3\u00a0034 | non disponible' in text
+    assert '13\u00a0298' in text and '1\u00a0431' in text

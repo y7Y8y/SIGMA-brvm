@@ -93,3 +93,20 @@ def test_requested_year_with_filename_mismatch_is_prioritized_for_review():
     item = build_queue(c, d, 2025)['document_items'][0]
     assert 'periode_nom_fichier_contradictoire' in item['alertes']
     assert item['action_proposee'] == 'revue_conflit'
+
+
+def test_mixed_accounting_label_is_warning_not_selection():
+    url = 'https://x/etats_financiers_syscohada_et_ifrs_2025.pdf'
+    item = build_queue([cat('CIEC.ci', url)], [doc('CIEC.ci', url, 'texte')], 2025)['document_items'][0]
+    assert 'referentiels_multiples_potentiels' in item['alertes']
+    assert item['action_proposee'] == 'revue_conflit'
+    assert item['url'] == url and item['identite'] == 'non_verifiee'
+    one = build_queue([cat('CIEC.ci', 'https://x/ifrs.pdf')], [], 2025)['document_items'][0]
+    assert 'referentiels_multiples_potentiels' not in one['alertes']
+
+
+def test_combined_title_case_insensitive_and_boundaries():
+    q = build_queue([cat('CIEC.ci', 'https://x/a.pdf', title='Comptes IFReS et SYSCOHADA')], [], 2025)
+    assert 'referentiels_multiples_potentiels' not in q['document_items'][0]['alertes']
+    q = build_queue([cat('CIEC.ci', 'https://x/a.pdf', title='Comptes IfRs et Syscohada')], [], 2025)
+    assert 'referentiels_multiples_potentiels' in q['document_items'][0]['alertes']

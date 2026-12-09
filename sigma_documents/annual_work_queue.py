@@ -76,6 +76,12 @@ def build_queue(catalogue: list[dict[str, str]], documents: list[dict[str, str]]
             alerts.append("conflit_biic_bidc_potentiel")
         if (ticker, url) in period_alert_keys:
             alerts.append("periode_nom_fichier_contradictoire")
+        # An explicit mention is only a warning: one publication can contain
+        # different statements and scopes, even when all rows share its URL.
+        evidence = ' '.join([url, *titles]).casefold()
+        if (re.search(r'(?<![a-z])ifrs(?![a-z])', evidence) and
+                re.search(r'(?<![a-z])syscohada(?![a-z])', evidence)):
+            alerts.append("referentiels_multiples_potentiels")
         if len(rows) > 1:
             alerts.append("entrees_catalogue_dupliquees")
         if len(titles) > 1 or len(types) > 1:
@@ -119,6 +125,7 @@ def build_queue(catalogue: list[dict[str, str]], documents: list[dict[str, str]]
             "limitations": ["Aucune sélection automatique d'un document préféré ou d'une norme ; toutes les entrées sont conservées.",
                             "La nature, la période et l'identité sont déclarées par le tiers et ne sont pas vérifiées.",
                             "Les alertes sont incomplètes : leur absence ne valide ni les droits, ni l'identité, ni le contenu.",
+                            "Une mention IFRS et SYSCOHADA suggère seulement une revue : un même PDF peut contenir plusieurs périmètres même sans cette mention.",
                             "Les écarts d'année dans les noms de fichier sont des indices, pas une correction automatique de période.",
                             "Les entrées manquantes concernent uniquement ce catalogue : chercher ailleurs.",
                             "Les documents sans entrée dans le catalogue ne sont pas ajoutés automatiquement.",

@@ -24,11 +24,15 @@ _METRICS = {
                        "stocks_nets": "Stocks nets", "creances_et_emplois": "Créances et emplois assimilés nets",
                        "tresorerie_actif": "Trésorerie-actif", "dette_financiere_assimilee": "Dettes financières et ressources assimilées",
                        "acquisitions_corporelles": "Décaissements liés aux acquisitions corporelles",
-                       "flux_investissement": "Flux de trésorerie des activités d'investissement"},
+                       "flux_investissement": "Flux de trésorerie des activités d'investissement",
+                       "acquisitions_immobilisations": "Acquisitions d'immobilisations corporelles et incorporelles",
+                       "creances_clients": "Créances clients", "tresorerie_equivalents": "Trésorerie et équivalents de trésorerie",
+                       "total_actif": "Total actif", "dette_financiere": "Dettes financières",
+                       "stocks": "Stocks", "creances_assimilees": "Créances et emplois assimilés"},
 }
 # Stock measures are at a particular closing date, not totals over the period.
 _BALANCE_METRICS = {"credits_clientele", "depots_clientele", "stocks_nets", "creances_et_emplois", "tresorerie_actif",
-                    "provisions_passif", "capitaux_propres", "total_actif", "tresorerie_equivalents", "dette_financiere_assimilee"}
+                    "provisions_passif", "capitaux_propres", "total_actif", "tresorerie_equivalents", "dette_financiere_assimilee", "creances_clients", "dette_financiere", "stocks", "creances_assimilees"}
 
 
 class SampleError(ValueError):

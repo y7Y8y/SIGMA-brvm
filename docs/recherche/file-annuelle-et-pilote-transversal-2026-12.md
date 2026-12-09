@@ -16,15 +16,15 @@ Les deux CSV sont identifiés par leur SHA-256 dans le JSON. Celui-ci est ignor�
 
 | File de revue annuelle 2025 | Nombre de groupes ticker–URL |
 |---|---:|
-| Revue d'une alerte détectée | 5 |
+| Revue d'une alerte détectée | 6 |
 | Vérifier accès / traitement faute d'entrée de traitement correspondante | 7 |
-| Préparer extraction texte et revue visuelle, nature déclarée texte | 45 |
+| Préparer extraction texte et revue visuelle, nature déclarée texte | 44 |
 | Préparer OCR et revue visuelle, nature déclarée scan | 16 |
 | **Total** | **73** |
 
 Ces catégories décrivent une **proposition technique**, pas l'existence réelle d'un original accessible ni sa qualité : nature et période sont celles du tiers. Un document étiqueté « texte » peut nécessiter OCR ou correction, et un scan peut bénéficier d'un autre rendu. Les 73 groupes concernent 44 des **49 tickers historiques du catalogue**, et non 49 sociétés cotées aujourd'hui. Les 5 tickers sans entrée annuelle 2025 dans ce catalogue sont placés séparément en recherche : cela ne démontre pas qu'aucun document n'existe ailleurs.
 
-Le regroupement exige un même ticker, une même année, une même période et une URL identique pour rapprocher catalogue et traitement ; les doublons, plusieurs tickers pour une même URL, URL invalides et divergences de métadonnées demandent une revue. Une mention d'annulation/remplacement est signalée, mais l'outil ne désigne pas automatiquement la bonne version et ne supprime pas la précédente. Un contrôle supplémentaire signale **9 écarts potentiels sur toutes les années** entre l'exercice déclaré et un motif `exercice_YYYY` dans le nom du fichier ; le nom n'est qu'un indice, pas une preuve de période. Une alerte qui concerne l'exercice demandé passe en revue prioritaire. Aucune absence d'alerte ne valide le document, son identité ou ses droits. Les règles d'identité sont limitées au cas connu BIIC/BIDC.
+Le regroupement exige un même ticker, une même année, une même période et une URL identique pour rapprocher catalogue et traitement ; les doublons, plusieurs tickers pour une même URL, URL invalides et divergences de métadonnées demandent une revue. Une mention d'annulation/remplacement est signalée, mais l'outil ne désigne pas automatiquement la bonne version et ne supprime pas la précédente. Un contrôle supplémentaire signale **9 écarts potentiels sur toutes les années** entre l'exercice déclaré et un motif `exercice_YYYY` dans le nom du fichier ; le nom n'est qu'un indice, pas une preuve de période. Une alerte qui concerne l'exercice demandé passe en revue prioritaire. Une mention conjointe IFRS et SYSCOHADA dans le titre ou l’URL génère désormais une alerte de revue supplémentaire : cas CIE, voir [le pilote transversal](pilote-trois-emetteurs-cie-2026-12.md). Le même document peut contenir plusieurs périmètres même sans cette mention. Aucune absence d'alerte ne valide le document, son identité ou ses droits. Les règles d'identité sont limitées au cas connu BIIC/BIDC.
 
 La file ne constitue pas une liste boursière, une couverture de fiches, ni un système complet de quarantaine. Elle n'écrit pas dans le registre, n'assigne pas de secteur et ne résout ni périmètre ni normes. Une confirmation sur originaux reste obligatoire.
 
