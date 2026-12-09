@@ -20,6 +20,17 @@ La comparaison SICABLE porte sur le chiffre d'affaires et le résultat net de 20
 et de 2025, en milliers FCFA. Elle repère la section, la ligne et l'en-tête des
 années dans **ce format précis**, puis compare au
 [jeu manuel](donnees/echantillon-biic-sicable.json). Elle ne corrige pas les fiches.
+Un second contrôle automatisé sur le même texte SICABLE a également comparé
+**8 cellules supplémentaires** : stocks, créances et emplois assimilés, trésorerie-actif
+et flux opérationnel, pour 2024 et 2025. Les huit concordent avec le jeu manuel.
+Une ligne absente ou ambiguë est signalée séparément sans empêcher le résultat des
+autres contrôles. Commande, avec le même identifiant de manifeste :
+
+```sh
+python -m sigma_documents.sicable_balance_probe --manifest IDENTIFIANT_RETOURNE \
+  --data docs/recherche/donnees/echantillon-biic-sicable.json
+```
+
 Les deux textes prétendent dériver du même rapport : **ce n'est pas une confirmation
 indépendante**, ni une preuve que l'extraction, les colonnes, le référentiel ou les
 comptes sont exacts. Le PDF officiel n'est toujours pas archivé ni contrôlé
@@ -58,7 +69,7 @@ colonnes même si leur ordre change, et renvoie un statut d'erreur si une valeur
 comparée diffère. Il ne sait pas interpréter d'autres mises en page, les scans ou
 les données de BIIC. Le cas de non-concordance bloque ce contrôle précis, pas toute
 la fiche de la société. Tests automatisés sur textes et erreurs synthétiques ;
-l'essai réel ci-dessus est limité à quatre cellules d'un seul document. Il ne mesure
+l'essai réel ci-dessus est limité à douze cellules d'un seul document. Il ne mesure
 pas une couverture générale.
 
 ## Suite

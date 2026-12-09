@@ -33,6 +33,14 @@ Les comptes annuels et les neuf mois, les émetteurs et les unités de séries
 séparées ne sont pas fusionnés. Les dates identiques d'une année sur l'autre sont une
 condition technique, **pas une preuve** d'identité de périmètre ou de norme.
 
+La version 2 du jeu ajoute pour BIIC les prêts nets et dépôts clientèle, et pour
+SICABLE les stocks, créances et emplois assimilés, trésorerie-actif et flux
+opérationnel. Les soldes de bilan apparaissent à une **date de clôture** et les
+flux sur une **période**. Le rapport crédits/dépôts n'est pas un ratio prudentiel
+complet. Les huit nouvelles valeurs SICABLE ont été comparées à un texte tiers du
+même rapport ; ce n'est pas une vérification indépendante ni visuelle : voir la
+[collecte](collecte-texte-tiers-2026-12.md).
+
 Les fiches sont générées à partir du jeu ; un test vérifie qu'elles restent
 synchronisées. Les tests couvrent notamment calculs, erreurs de structure, mauvaises
 périodes, signes, absence d'indicateur et texte hostile. Ce n'est pas une mesure

@@ -105,3 +105,30 @@ def test_committed_reports_match_data_and_code(data):
     for issuer, filename in [("biic-benin", "fiche-exploratoire-biic.md"),
                              ("sicable-ci", "fiche-exploratoire-sicable.md")]:
         assert (base / filename).read_text(encoding="utf-8") == build_report(data, issuer)
+
+
+def test_balance_and_flows_are_labelled_differently(data):
+    result = build_report(data, "sicable-ci")
+    assert "Flux et résultats sur la période" in result and "Soldes du bilan à la clôture" in result
+    assert "5\u00a0406\u00a0384" in result and "7\u00a0399\u00a0907" in result
+    assert "passage en négatif" in result and "−819\u00a0664" in result
+    assert "36,87 %" in result and "22,42 %" in result
+
+
+def test_bank_loans_deposits_ratio_and_missing_input(data):
+    result = build_report(data, "biic-benin")
+    assert "91,92 %" in result and "97,50 %" in result
+    assert "n'est pas un ratio prudentiel de liquidité" in result
+    del data["issuers"][0]["series"][0]["periods"][1]["values"]["depots_clientele"]
+    result = build_report(data, "biic-benin")
+    assert "Au 2025-12-31 : **non calculable**" in result
+    assert "16,49 %" in result
+
+
+def test_bank_loans_deposits_bad_values_do_not_generate_ratio(data):
+    series = data["issuers"][0]["series"][0]
+    series["periods"][0]["values"]["credits_clientele"] = "-1"
+    series["periods"][1]["values"]["depots_clientele"] = "0"
+    result = build_report(data, "biic-benin")
+    assert "Au 2024-12-31 : **non calculable**" in result
+    assert "Au 2025-12-31 : **non calculable**" in result

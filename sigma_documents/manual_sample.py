@@ -15,9 +15,15 @@ from urllib.parse import urlsplit
 _NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z")
 _METRICS = {
     "banque": {"pnb": "Produit net bancaire", "frais_generaux": "Frais généraux (signe comptable)",
-               "resultat_net": "Résultat net"},
-    "non_financiere": {"chiffre_affaires": "Chiffre d'affaires", "resultat_net": "Résultat net"},
+               "resultat_net": "Résultat net", "credits_clientele": "Prêts et créances sur la clientèle",
+               "depots_clientele": "Dettes envers la clientèle"},
+    "non_financiere": {"chiffre_affaires": "Chiffre d'affaires", "resultat_net": "Résultat net",
+                       "flux_operationnel": "Flux de trésorerie des activités opérationnelles",
+                       "stocks_nets": "Stocks nets", "creances_et_emplois": "Créances et emplois assimilés nets",
+                       "tresorerie_actif": "Trésorerie-actif"},
 }
+# Stock measures are at a particular closing date, not totals over the period.
+_BALANCE_METRICS = {"credits_clientele", "depots_clientele", "stocks_nets", "creances_et_emplois", "tresorerie_actif"}
 
 
 class SampleError(ValueError):
@@ -183,19 +189,30 @@ def build_report(data: Any, issuer_id: str) -> str:
     for series in issuer["series"]:
         old, new = series["periods"]
         lines += [f"## {_safe(series['title'])}", "",
-                  f"**Source :** [document]({series['source_url']}) — {_safe(series['source_section'])}.  ",
-                  f"**Statut :** {_safe(series['source_status'])}  ",
+                  f"**Source :** [document]({series['source_url']}) — {_safe(series['source_section'])}.", "",
+                  f"**Statut :** {_safe(series['source_status'])}", "",
                   f"**Référentiel :** {_safe(series['basis'])} · **périmètre :** {_safe(series['scope'])} · "
                   f"**unité :** {_safe(series['unit'])}.", "",
-                  f"| Indicateur | {old['start']} au {old['end']} | {new['start']} au {new['end']} | Variation calculée |",
-                  "|---|---:|---:|---:|"]
-        for key, label in _METRICS[issuer["sector"]].items():
-            ov, nv = old["values"].get(key), new["values"].get(key)
-            # Growth in an expense with accounting negatives is not interpreted as a growth rate.
-            change = None if ov is None or nv is None or key == "frais_generaux" else _growth(_number(nv), _number(ov))
-            lines.append(f"| {label} | {_display(ov) if ov is not None else 'non disponible'} | "
-                         f"{_display(nv) if nv is not None else 'non disponible'} | {_percent(change)} |")
-        lines.append("")
+                  ]
+        for balance, title in ((False, "Flux et résultats sur la période"), (True, "Soldes du bilan à la clôture")):
+            selected = [(key, label) for key, label in _METRICS[issuer["sector"]].items()
+                        if (key in _BALANCE_METRICS) == balance and
+                        (key in old["values"] or key in new["values"])]
+            if not selected:
+                continue
+            first = old["end"] if balance else f"{old['start']} au {old['end']}"
+            second = new["end"] if balance else f"{new['start']} au {new['end']}"
+            lines += [f"### {title}", "", f"| Indicateur | {first} | {second} | Variation calculée |",
+                      "|---|---:|---:|---:|"]
+            for key, label in selected:
+                ov, nv = old["values"].get(key), new["values"].get(key)
+                change = None if ov is None or nv is None or key == "frais_generaux" else _growth(_number(nv), _number(ov))
+                variation = _percent(change)
+                if ov is not None and nv is not None and _number(ov) > 0 and _number(nv) < 0:
+                    variation = "passage en négatif"
+                lines.append(f"| {label} | {_display(ov) if ov is not None else 'non disponible'} | "
+                             f"{_display(nv) if nv is not None else 'non disponible'} | {variation} |")
+            lines.append("")
         # Describe only the two primary measures within this series. The text is
         # generated from the same inputs; it does not claim an economic cause.
         activity = "pnb" if issuer["sector"] == "banque" else "chiffre_affaires"
@@ -226,8 +243,17 @@ def build_report(data: Any, issuer_id: str) -> str:
             denom = _number(d) if d is not None else None
             result = None if n is None or denom is None or (top == "frais_generaux" and n > 0) else _pct(n.copy_negate() if top == "frais_generaux" else n, denom)
             lines.append(f"- {period['start']} au {period['end']} : **{_percent(result)}**.")
+        if issuer["sector"] == "banque" and any(
+                key in period["values"] for period in (old, new) for key in ("credits_clientele", "depots_clientele")):
+            lines += ["", "**Crédits nets / dépôts clientèle à la clôture** (ce n'est pas un ratio prudentiel de liquidité) :"]
+            for period in (old, new):
+                v, d = period["values"].get("credits_clientele"), period["values"].get("depots_clientele")
+                n, denom = _number(v) if v is not None else None, _number(d) if d is not None else None
+                result = None if n is None or denom is None or n < 0 else _pct(n, denom)
+                lines.append(f"- Au {period['end']} : **{_percent(result)}**.")
         lines += ["", *[f"- {_safe(note)}" for note in series["notes"]], ""]
     lines += ["## Méthode et limites", "",
+              "Les soldes de bilan sont datés de la clôture ; les résultats et flux couvrent une période. "
               "Les variations comparent uniquement les deux périodes déclarées dans chaque document : "
               "(valeur récente − valeur ancienne) / valeur ancienne ; base nulle ou négative : non calculable. "
               "Les ratios utilisent les valeurs du même document et de la même période, arrondis au centième "
