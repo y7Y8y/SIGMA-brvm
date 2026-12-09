@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sigma-brvm-documents"
+version = "0.1.0"
+description = "Prototype local de registre documentaire SIGMA BRVM"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7,<10", "PyMuPDF>=1.24,<2"]
+pdf = ["PyMuPDF>=1.24,<2"]
+
+[tool.setuptools.packages.find]
+include = ["sigma_documents*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+sigma_documents = ["mobile_assets/*.css", "mobile_assets/*.woff2", "mobile_assets/*.txt"]

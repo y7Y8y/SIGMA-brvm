@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "dataset_id": "pilote-transversal-servair-cie-total-v1",
+  "description": "Relevés exploratoires : aucune cellule vérifiée sur PDF original.",
+  "data_as_of": "2026-12-07",
+  "issuers": [
+    {
+      "id": "servair-abidjan",
+      "name": "SERVAIR Abidjan",
+      "sector": "non_financiere",
+      "series": [
+        {
+          "id": "servair-ifrs-2025",
+          "title": "États provisoires IFRS 2025",
+          "source_url": "https://www.brvm.org/sites/default/files/20260427_-_etats_financiers_ifrs_-_exercice_2025_-_servair_abidjan_ci.pdf",
+          "source_section": "Situation financière, résultat global et flux",
+          "source_status": "États provisoires ; statut d’approbation et certification à confirmer.",
+          "basis": "IFRS selon le titre de publication ; à confirmer",
+          "scope": "Périmètre à confirmer ; résultat net de l’ensemble selon libellé",
+          "unit": "millions FCFA",
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end": "2024-12-31",
+              "values": {
+                "chiffre_affaires": "12467",
+                "resultat_net": "1515",
+                "creances_clients": "3034",
+                "tresorerie_equivalents": "3428",
+                "total_actif": "9760",
+                "flux_operationnel": "-429",
+                "acquisitions_immobilisations": "-395",
+                "flux_investissement": "-399",
+                "stocks": "627"
+              }
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "values": {
+                "chiffre_affaires": "13298",
+                "resultat_net": "1331",
+                "creances_clients": "2554",
+                "tresorerie_equivalents": "4035",
+                "total_actif": "9632",
+                "flux_operationnel": "1431",
+                "acquisitions_immobilisations": "-681",
+                "flux_investissement": "-690",
+                "stocks": "675"
+              }
+            }
+          ],
+          "notes": [
+            "Les acquisitions concernent à la fois les immobilisations corporelles et incorporelles ; le flux d'investissement inclut d'autres postes.",
+            "Le document présente des emprunts et des dettes locatives distincts ; la dette globale n'est pas reconstituée."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cie-ci",
+      "name": "Compagnie Ivoirienne d’Électricité",
+      "sector": "non_financiere",
+      "series": [
+        {
+          "id": "cie-sys-2025",
+          "title": "États personnels SYSCOHADA 2025",
+          "source_url": "https://www.brvm.org/sites/default/files/20260520_-_etats_financiers_syscohada_et_ifrs_-_exercice_2025_-_cie_ci.pdf",
+          "source_section": "Page 1 du texte tiers — bilan et compte de résultat",
+          "source_status": "Comptes indiqués comme soumis à une prochaine assemblée ; statut actuel à confirmer.",
+          "basis": "SYSCOHADA",
+          "scope": "États personnels ; identité et périmètre à confirmer",
+          "unit": "millions FCFA",
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end": "2024-12-31",
+              "values": {
+                "chiffre_affaires": "263294",
+                "resultat_net": "10101",
+                "tresorerie_actif": "173858",
+                "total_actif": "2019136",
+                "dette_financiere": "59052",
+                "stocks": "54836",
+                "creances_assimilees": "156112"
+              }
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "values": {
+                "chiffre_affaires": "302320",
+                "resultat_net": "13127",
+                "tresorerie_actif": "188307",
+                "total_actif": "2018446",
+                "dette_financiere": "64307",
+                "stocks": "50134",
+                "creances_assimilees": "137728"
+              }
+            }
+          ],
+          "notes": [
+            "L'actif comprend des montants gérés pour le compte de l'autorité concédante : ne pas assimiler l'ensemble aux actifs propres sans analyse.",
+            "Le rendu web aligne mal les tableaux de flux juxtaposés ; ces flux personnels sont volontairement indisponibles jusqu'à revue du PDF original.",
+            "Un même PDF inclut des états IFRS consolidés et un tableau pour l'autorité concédante ; ne pas combiner ces périmètres."
+          ]
+        },
+        {
+          "id": "cie-ifrs-consolide-2025",
+          "title": "États consolidés IFRS 2025",
+          "source_url": "https://www.brvm.org/sites/default/files/20260520_-_etats_financiers_syscohada_et_ifrs_-_exercice_2025_-_cie_ci.pdf",
+          "source_section": "Pages 3 et 4 du texte tiers — bilan et résultat consolidés",
+          "source_status": "Statut d’approbation et de certification à confirmer.",
+          "basis": "IFRS",
+          "scope": "Groupe consolidé selon le titre ; périmètre précis à confirmer",
+          "unit": "millions FCFA",
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end": "2024-12-31",
+              "values": {
+                "chiffre_affaires": "264472",
+                "resultat_net": "10555",
+                "creances_clients": "93790",
+                "tresorerie_equivalents": "175992",
+                "total_actif": "563746",
+                "stocks": "54836"
+              }
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "values": {
+                "chiffre_affaires": "306786",
+                "creances_clients": "82326",
+                "tresorerie_equivalents": "190158",
+                "total_actif": "579552",
+                "stocks": "50134"
+              }
+            }
+          ],
+          "notes": [
+            "Le chiffre d'affaires correspond aux produits des activités ordinaires consolidés ; définition et correspondance à confirmer.",
+            "Résultat net consolidé 2025 indisponible dans cette fiche : le compte de résultat et les flux indiquent 13 121, tandis que les autres éléments du résultat global indiquent 13 109 millions ; erreur de rendu ou du document à vérifier visuellement.",
+            "Le tableau de flux indique une trésorerie de clôture différente de la trésorerie et équivalents à l'actif ; périmètres et rapprochement à vérifier avant combinaison.",
+            "La comparaison de séries personnelles SYSCOHADA et consolidées IFRS est interdite sans analyse de périmètre et de norme."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "totalenergies-ci",
+      "name": "TotalEnergies Marketing Côte d’Ivoire",
+      "sector": "non_financiere",
+      "series": [
+        {
+          "id": "total-ci-sys-2025",
+          "title": "États provisoires SYSCOHADA 2025",
+          "source_url": "https://www.brvm.org/sites/default/files/20260331_-_etats_financiers_syscohada_-_exercice_2025_-_totalenergies_marketing_ci.pdf",
+          "source_section": "Compte de résultat, bilan et flux de trésorerie",
+          "source_status": "Comptes provisoires, déclarés audités et soumis à approbation ; statut actuel à confirmer.",
+          "basis": "SYSCOHADA",
+          "scope": "Société selon communiqué ; périmètre à confirmer",
+          "unit": "millions FCFA",
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end": "2024-12-31",
+              "values": {
+                "chiffre_affaires": "621042",
+                "resultat_net": "9374",
+                "tresorerie_actif": "13531",
+                "total_actif": "191526",
+                "flux_operationnel": "27909",
+                "acquisitions_corporelles": "-14183",
+                "flux_investissement": "-11754",
+                "stocks": "17521",
+                "creances_assimilees": "89434"
+              }
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "values": {
+                "chiffre_affaires": "588709",
+                "resultat_net": "9087",
+                "tresorerie_actif": "8851",
+                "total_actif": "188472",
+                "flux_operationnel": "10196",
+                "acquisitions_corporelles": "-10379",
+                "flux_investissement": "-10124",
+                "stocks": "19634",
+                "creances_assimilees": "88748"
+              }
+            }
+          ],
+          "notes": [
+            "Trésorerie-actif n'est pas la trésorerie nette : le bilan mentionne aussi une trésorerie-passif.",
+            "La ligne dettes financières et ressources assimilées présentée inclut des provisions financières ; dette pure non isolée ici.",
+            "Le flux d'investissement inclut d'autres flux que les acquisitions corporelles."
+          ]
+        }
+      ]
+    }
+  ]
+}

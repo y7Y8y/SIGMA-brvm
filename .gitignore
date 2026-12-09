@@ -1,0 +1,10 @@
+# Local document archive and database; never commit financial or personal data.
+.sigma-data/
+# Python / test artefacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+# Packaging artefacts
+build/
+*.egg-info/

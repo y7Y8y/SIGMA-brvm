@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "dataset_id": "echantillon-biic-sicable-v3",
+  "description": "Relevés manuels exploratoires depuis le texte rendu par un lecteur web, sans PDF original archivé ni vérification visuelle.",
+  "data_as_of": "2026-12-07",
+  "issuers": [
+    {
+      "id": "biic-benin",
+      "name": "BIIC Bénin",
+      "sector": "banque",
+      "series": [
+        {
+          "id": "biic-ifrs-2025-annuel",
+          "title": "Rapport IFRS 2025, comparatif 2024 retraité",
+          "source_url": "https://www.brvm.org/sites/default/files/20260619_-_rapport_dactivites_annuel_et_etats_financiers_ifrs_-_exercice_2025_-_biic.pdf",
+          "source_section": "Annexes — compte de résultat et situation financière ; rapport — liquidité et capital",
+          "source_status": "Le rapport indique des informations certifiées ; l'opinion séparée porte sur les états IFRS annuels dans leur ensemble, pas sur les commentaires.",
+          "basis": "IFRS",
+          "scope": "BIIC SA ; périmètre à confirmer",
+          "unit": "millions FCFA",
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end": "2024-12-31",
+              "values": {
+                "pnb": "45330",
+                "frais_generaux": "-14470",
+                "resultat_net": "29058",
+                "credits_clientele": "838691",
+                "depots_clientele": "912439",
+                "cout_risque": "-198",
+                "provisions_passif": "3454",
+                "capitaux_propres": "114620",
+                "total_actif": "1516850",
+                "tresorerie_equivalents": "30060"
+              }
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "values": {
+                "pnb": "52805",
+                "frais_generaux": "-16434",
+                "resultat_net": "36237",
+                "credits_clientele": "1151536",
+                "depots_clientele": "1181045",
+                "cout_risque": "5075",
+                "provisions_passif": "2360",
+                "capitaux_propres": "135118",
+                "total_actif": "1844600",
+                "tresorerie_equivalents": "41067"
+              }
+            }
+          ],
+          "notes": [
+            "2024 est un comparatif IFRS retraité en 2025 ; il ne représente pas les comptes 2024 initialement publiés.",
+            "Le calcul frais généraux/PNB pour 2024 diffère du 31,8 % indiqué dans le texte du rapport ; cause non résolue.",
+            "Le coût du risque est positif en 2025 et contribue au résultat : sa nature et sa pérennité doivent être examinées.",
+            "Les crédits nets et dépôts sont des soldes à la clôture ; leur rapport ne mesure pas à lui seul la liquidité réglementaire.",
+            "Les provisions au passif ne sont pas nécessairement les pertes de crédit attendues IFRS 9 ; ne pas les assimiler.",
+            "Le rapport indique pour 2025 une solvabilité totale de 19,64 % et, en liquidité, actifs liquides nets / ressources courtes de 11,03 % contre 12,35 % en 2024. Ce sont des indicateurs déclarés, non reconstitués ; leur définition et leur statut prudentiel restent à vérifier.",
+            "Écart apparent pour 2025 : commentaire marge nette d'intérêts 40,1 Md et commissions nettes 11,3 Md ; compte de résultat rendu par le lecteur 40 814 et 10 587 millions FCFA, respectivement. Vérifier le PDF visuellement et la définition avant d'utiliser ces composantes ; aucune correction automatique."
+          ]
+        },
+        {
+          "id": "biic-ifrs-neuf-mois-2026",
+          "title": "Rapport d'activité : neuf mois 2026 et 2025",
+          "source_url": "https://www.brvm.org/sites/default/files/20261110_-_rapport_dactivites_-_3e_trimestre_2026_-_biic_bn.pdf",
+          "source_section": "Tableau d'activité — indicateurs du compte de résultat",
+          "source_status": "Le document indique que ces informations ne sont pas certifiées par les commissaires aux comptes.",
+          "basis": "IFRS IAS 34 selon le rapport",
+          "scope": "BIIC ; périmètre à confirmer",
+          "unit": "millions FCFA",
+          "periods": [
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "values": {
+                "pnb": "35720",
+                "frais_generaux": "-14846",
+                "resultat_net": "12963"
+              }
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "values": {
+                "pnb": "45265",
+                "frais_generaux": "-14361",
+                "resultat_net": "21203"
+              }
+            }
+          ],
+          "notes": [
+            "Résultats cumulés sur neuf mois ; ce ne sont ni des trimestres isolés ni des exercices annuels complets."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sicable-ci",
+      "name": "SICABLE Côte d'Ivoire",
+      "sector": "non_financiere",
+      "series": [
+        {
+          "id": "sicable-ifrs-2025-annuel",
+          "title": "États IFRS 2025, comparatif 2024",
+          "source_url": "https://www.brvm.org/sites/default/files/20260311_-_etats_financiers_ifrs_-_exercice_2025_-_sicable_ci.pdf",
+          "source_section": "1 — bilan actif et passif ; 2 — compte de résultats ; 3 — tableau des flux de trésorerie",
+          "source_status": "Le document se présente comme provisoire, non approuvé par l'AGO et vérifié par les commissaires aux comptes ; ce statut décrit la publication, non la situation actuelle.",
+          "basis": "IFRS",
+          "scope": "SICABLE ; périmètre à confirmer",
+          "unit": "milliers FCFA",
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end": "2024-12-31",
+              "values": {
+                "chiffre_affaires": "19125319",
+                "resultat_net": "1375096",
+                "stocks_nets": "5406384",
+                "creances_et_emplois": "6885216",
+                "tresorerie_actif": "6864567",
+                "flux_operationnel": "1076338",
+                "dette_financiere_assimilee": "427574",
+                "acquisitions_corporelles": "-203616",
+                "flux_investissement": "-196116"
+              }
+            },
+            {
+              "start": "2025-01-01",
+              "end": "2025-12-31",
+              "values": {
+                "chiffre_affaires": "21263067",
+                "resultat_net": "1439474",
+                "stocks_nets": "7399907",
+                "creances_et_emplois": "8429035",
+                "tresorerie_actif": "5138760",
+                "flux_operationnel": "-819664",
+                "dette_financiere_assimilee": "417601",
+                "acquisitions_corporelles": "-156847",
+                "flux_investissement": "-163044"
+              }
+            }
+          ],
+          "notes": [
+            "Comparatifs IFRS présentés dans la publication 2025, pas nécessairement disponibles sous cette forme en 2024.",
+            "Les résultats SYSCOHADA diffèrent et ne doivent pas être mélangés à cette série IFRS.",
+            "Le flux opérationnel 2025 est négatif dans le rapport malgré un bénéfice ; une anomalie de signe du tableau de financement reste à examiner.",
+            "Stocks, créances et trésorerie sont des soldes de bilan à la clôture ; le flux opérationnel est cumulé sur l'exercice. Les créances et emplois assimilés ne se limitent pas nécessairement aux créances clients.",
+            "Le flux opérationnel est positif en 2024 et négatif en 2025 ; les variations des stocks et des créances y contribuent dans le tableau, sans établir à elles seules une cause durable.",
+            "Les dettes financières et ressources assimilées sont un poste de bilan, pas nécessairement la dette financière exhaustive ; comparer à la trésorerie n'établit pas une dette nette.",
+            "Acquisitions corporelles : décaissements signés ; le flux d'investissement comprend d'autres mouvements. Le flux de financement est volontairement omis : l'anomalie de signe affecte son sous-total."
+          ]
+        },
+        {
+          "id": "sicable-neuf-mois-2026",
+          "title": "Rapport d'activité : neuf mois 2026 et 2025",
+          "source_url": "https://www.brvm.org/sites/default/files/20261030_-_rapport_dactivites_-_3e_trimestre_2026_-_sicable_ci.pdf",
+          "source_section": "Tableau d'activité et de résultats",
+          "source_status": "Statut de vérification et référentiel exact à confirmer ; rapport d'activité trimestriel.",
+          "basis": "Non confirmé",
+          "scope": "SICABLE ; périmètre à confirmer",
+          "unit": "millions FCFA",
+          "periods": [
+            {
+              "start": "2025-01-01",
+              "end": "2025-09-30",
+              "values": {
+                "chiffre_affaires": "16630.0",
+                "resultat_net": "1329.5"
+              }
+            },
+            {
+              "start": "2026-01-01",
+              "end": "2026-09-30",
+              "values": {
+                "chiffre_affaires": "17566.9",
+                "resultat_net": "141.9"
+              }
+            }
+          ],
+          "notes": [
+            "Résultats cumulés sur neuf mois ; le premier semestre est déjà inclus.",
+            "La direction évoque notamment maintenance, logistique et matières premières ; ces causes ne sont pas vérifiées par SIGMA."
+          ]
+        }
+      ]
+    }
+  ]
+}
