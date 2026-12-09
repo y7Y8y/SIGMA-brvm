@@ -80,3 +80,32 @@ identités, unités, scans et versions avant de prétendre à une ingestion gén
 puis élargir progressivement le nombre de documents et d'émetteurs. Le CDC p. 8,
 13 et 27 rappelle les distinctions de périodes et de sources ainsi que les tests
 à couvrir ; ce prototype n'en constitue pas l'acceptation complète.
+
+## Extraction historique supplémentaire
+
+Le module `sigma_documents.sicable_ifrs_history` lit le même texte tiers archivé et
+repère ses sept colonnes 2019–2025 pour 14 lignes du bilan, du compte de résultat et
+du tableau des flux. Il sépare les soldes des flux et garde les signes. Sur le fichier
+réel enregistré ci-dessus : **98 valeurs candidates**, avec aucune ligne absente ;
+21 rapprochements arithmétiques, dont 18 exacts et trois écarts d'un millier FCFA
+(2019, 2023, 2025). Ces écarts pourraient venir d'arrondis, mais leur cause n'est pas
+établie. Une correspondance arithmétique ne vaut pas validation financière. En cas
+de ligne manquante ou ambiguë, seule cette ligne est signalée comme inexploitable.
+
+La [fiche historique générée](sicable-historique-ifrs-2019-2025.md) montre une
+sélection des résultats. Les données restent des comparatifs de la publication 2025,
+pas des données disponibles en temps réel pour les exercices antérieurs. Ce module
+est propre à ce format de texte ; l'identité de l'émetteur, le périmètre, le PDF
+original et les colonnes restent à vérifier.
+
+```sh
+python -m sigma_documents.sicable_ifrs_history --manifest IDENTIFIANT_RETOURNE
+python -m sigma_documents.sicable_ifrs_history --manifest IDENTIFIANT_RETOURNE --format markdown
+```
+
+Le JSON détaillé issu de l'essai a été conservé localement dans
+`.sigma-data/sicable-ifrs-2019-2025-candidat.json`, hors Git et hors registre PDF.
+L'entrée est le texte tiers contrôlé par empreinte ; la sortie n'est pas intégrée à
+une base de production ni qualifiée pour l'investissement. Aucune garantie de
+persistance ou d'accessibilité en dehors de cet environnement n'est associée à ce
+fichier local.
